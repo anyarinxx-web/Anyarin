@@ -350,6 +350,78 @@
             line-height: 1.6;
         }
 
+        /* QR Prompt Modal */
+        .qr-modal-backdrop {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.55);
+            z-index: 999;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+        }
+
+        .qr-modal-backdrop.show {
+            display: flex;
+        }
+
+        .qr-modal-card {
+            background: white;
+            max-width: 400px;
+            width: 100%;
+            border-radius: 18px;
+            padding: 22px;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+        }
+
+        .qr-modal-card h3 {
+            color: #e94e73;
+            font-size: 20px;
+            margin-bottom: 6px;
+        }
+
+        .qr-image-wrap {
+            margin: 14px auto;
+            padding: 12px;
+            border: 2px solid #ffd0dc;
+            border-radius: 14px;
+            background: #fff9fa;
+            display: inline-block;
+        }
+
+        .qr-image-wrap img {
+            width: 210px;
+            height: 210px;
+            object-fit: contain;
+            display: block;
+        }
+
+        .qr-amount {
+            font-size: 20px;
+            font-weight: bold;
+            color: #e94e73;
+            margin: 8px 0 12px;
+        }
+
+        .qr-paid-status {
+            display: none;
+            background: #dcfce7;
+            color: #166534;
+            padding: 10px 12px;
+            border-radius: 10px;
+            font-weight: bold;
+            margin-bottom: 12px;
+            font-size: 14px;
+        }
+
+        .qr-actions {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
         /* Merchant Dashboard */
         #merchantView {
             display: none;
@@ -418,6 +490,11 @@
             font-weight: bold;
             background: #eef2ff;
             color: #3730a3;
+        }
+
+        .pay-pill.paid {
+            background: #dcfce7;
+            color: #166534;
         }
 
         .ticket-actions {
@@ -687,11 +764,43 @@
 
     </div>
 
+    <!-- ==================== Prompt QR Code เงินโอน ==================== -->
+    <div id="qrPromptModal" class="qr-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="qrModalTitle">
+        <div class="qr-modal-card">
+            <h3 id="qrModalTitle">📲 สแกน QR Code เพื่อชำระเงิน</h3>
+            <p style="font-size:13px; color:#777;">ร้าน Strawberry Yogurt • สแกนและกดยืนยันเมื่อชำระเงินแล้ว</p>
+
+            <div class="qr-image-wrap">
+                <img id="shopQrImage" src="" alt="QR Code ร้าน Strawberry Yogurt">
+            </div>
+
+            <div class="qr-amount">
+                ยอดที่ต้องโอน: <span id="qrOrderAmount">0</span> บาท
+            </div>
+
+            <div id="qrPaidBanner" class="qr-paid-status">
+                ✅ ชำระเงินแล้ว! กำลังส่งคำสั่งซื้อให้แม่ค้า...
+            </div>
+
+            <div class="qr-actions">
+                <button type="button" id="btnConfirmPaid" class="btn order-btn" style="margin-top:0;" onclick="confirmQrPaidAndOrder()">
+                    ✅ ชำระเงินแล้ว (ส่งออเดอร์ให้แม่ค้า)
+                </button>
+                <button type="button" class="btn secondary-btn" style="margin-top:0;" onclick="closeQrPrompt()">
+                    ยกเลิก
+                </button>
+            </div>
+        </div>
+    </div>
+
     <footer>
         Strawberry Yogurt Shop • Fresh & Sweet Every Day 🍓
     </footer>
 
     <script>
+        // ใส่ลิงก์รูป QR Code ของร้านจริงได้ที่นี่ (ถ้าเว้นว่างไว้ ระบบจะสร้างรูป QR ตัวอย่างให้อัตโนมัติ)
+        const SHOP_QR_IMAGE_URL = '';
+
         const STORAGE_KEY = 'strawberry_yogurt_orders_v1';
         const channel = ('BroadcastChannel' in window)
             ? new BroadcastChannel('strawberry_yogurt_channel')
@@ -700,6 +809,15 @@
         let quantity = 1;
         let cart = [];
         let orders = loadOrders();
+        let pendingTransferOrder = null;
+
+        function getQrSource(amount) {
+            if (SHOP_QR_IMAGE_URL && SHOP_QR_IMAGE_URL.trim() !== '') {
+                return SHOP_QR_IMAGE_URL.trim();
+            }
+            const qrText = encodeURIComponent(`STRAWBERRY-YOGURT-SHOP|AMOUNT=${amount}|THB`);
+            return `https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=${qrText}`;
+        }
 
         function loadOrders() {
             try {
@@ -758,7 +876,7 @@
             }
 
             if (method === 'เงินโอน') {
-                hint.innerHTML = '📲 ชำระด้วย<strong>เงินโอน</strong> สามารถโอนผ่านพร้อมเพย์/บัญชีธนาคาร และส่งสลิปให้แม่ค้าได้ครับ';
+                hint.innerHTML = '📲 ชำระด้วย<strong>เงินโอน</strong> เมื่อกดยืนยันคำสั่งซื้อจะมี QR Code ร้านเด้งขึ้นมาให้สแกนและกด "ชำระเงินแล้ว" ครับ';
             } else {
                 hint.innerHTML = '💵 ชำระด้วย<strong>เงินสด</strong> เมื่อได้รับสินค้าครับ';
             }
@@ -864,7 +982,7 @@
             grandTotalEl.textContent = grandTotal;
         }
 
-        // กดยืนยันคำสั่งซื้อ -> ส่งเด้งไปที่แม่ค้า
+        // กดยืนยันคำสั่งซื้อ -> ส่งเด้งไปที่แม่ค้า (ถ้าเป็นเงินโอนจะเปิด QR Prompt ก่อน)
         function submitOrder() {
             const customerName = document.getElementById('customerName').value.trim();
             if (!customerName) {
@@ -910,6 +1028,7 @@
                 customerName,
                 customerAddress,
                 paymentMethod,
+                paymentStatus: paymentMethod === 'เงินโอน' ? 'รอชำระเงินโอน' : 'เก็บเงินสดปลายทาง',
                 items: orderItems,
                 totalQty,
                 grandTotal,
@@ -917,6 +1036,58 @@
                 isNew: true
             };
 
+            if (paymentMethod === 'เงินโอน') {
+                pendingTransferOrder = newOrder;
+                openQrPrompt(newOrder);
+                return;
+            }
+
+            finalizeOrder(newOrder);
+        }
+
+        function openQrPrompt(order) {
+            const modal = document.getElementById('qrPromptModal');
+            const imgEl = document.getElementById('shopQrImage');
+            const amountEl = document.getElementById('qrOrderAmount');
+            const paidBanner = document.getElementById('qrPaidBanner');
+            const btnConfirm = document.getElementById('btnConfirmPaid');
+
+            amountEl.textContent = order.grandTotal;
+            imgEl.src = getQrSource(order.grandTotal);
+            paidBanner.style.display = 'none';
+            btnConfirm.disabled = false;
+
+            modal.classList.add('show');
+        }
+
+        function closeQrPrompt() {
+            document.getElementById('qrPromptModal').classList.remove('show');
+            pendingTransferOrder = null;
+        }
+
+        function confirmQrPaidAndOrder() {
+            if (!pendingTransferOrder) return;
+
+            const paidBanner = document.getElementById('qrPaidBanner');
+            const btnConfirm = document.getElementById('btnConfirmPaid');
+
+            paidBanner.style.display = 'block';
+            btnConfirm.disabled = true;
+
+            const paidOrder = {
+                ...pendingTransferOrder,
+                paymentStatus: 'ชำระเงินแล้ว'
+            };
+
+            pendingTransferOrder = null;
+
+            setTimeout(() => {
+                document.getElementById('qrPromptModal').classList.remove('show');
+                finalizeOrder(paidOrder);
+            }, 650);
+        }
+
+        function finalizeOrder(newOrder) {
             orders.unshift(newOrder);
             saveOrders();
 
@@ -936,11 +1107,15 @@
         }
 
         function formatOrderText(order) {
+            const paySummary = order.paymentStatus
+                ? `${order.paymentMethod || 'เงินสด'} (${order.paymentStatus})`
+                : (order.paymentMethod || 'เงินสด');
+
             const lines = [
                 `🍓 คำสั่งซื้อใหม่ #${order.orderId} (${order.createdAt})`,
                 `👤 ลูกค้า: ${order.customerName}`,
                 `📍 ที่อยู่: ${order.customerAddress || '-'}`,
-                `💳 ชำระเงิน: ${order.paymentMethod || 'เงินสด'}`,
+                `💳 ชำระเงิน: ${paySummary}`,
                 `------------------------`
             ];
 
@@ -959,13 +1134,16 @@
         function showCustomerConfirmation(order) {
             const successBox = document.getElementById('orderSuccess');
             const encodedText = encodeURIComponent(formatOrderText(order));
+            const payBadge = order.paymentStatus === 'ชำระเงินแล้ว'
+                ? `${escapeHtml(order.paymentMethod)} • <strong>ชำระเงินแล้ว</strong>`
+                : `${escapeHtml(order.paymentMethod)}`;
 
             successBox.style.display = 'block';
             successBox.style.background = '#e5f8e9';
             successBox.style.color = '#24783b';
             successBox.innerHTML = `
                 <strong>✅ ส่งคำสั่งซื้อไปยังแม่ค้าเรียบร้อยแล้ว!</strong><br>
-                รหัสคำสั่งซื้อ: <strong>${order.orderId}</strong> | ชำระโดย: <strong>${escapeHtml(order.paymentMethod)}</strong> | ยอดรวม: <strong>${order.grandTotal} บาท</strong><br>
+                รหัสคำสั่งซื้อ: <strong>${order.orderId}</strong> | ชำระโดย: ${payBadge} | ยอดรวม: <strong>${order.grandTotal} บาท</strong><br>
                 <span style="font-size:13px;">📍 ที่อยู่: ${escapeHtml(order.customerAddress)}</span>
                 <div style="margin-top:10px; display:flex; gap:8px; flex-wrap:wrap;">
                     <button type="button" class="small-btn" style="background:#24783b; color:white;" onclick="switchView('merchant')">
@@ -1007,6 +1185,8 @@
                 const isDone = order.status === 'เสร็จแล้ว';
                 const payLabel = order.paymentMethod || 'เงินสด';
                 const payIcon = payLabel === 'เงินโอน' ? '📲' : '💵';
+                const isPaid = order.paymentStatus === 'ชำระเงินแล้ว';
+                const payStatusText = order.paymentStatus ? ` (${order.paymentStatus})` : '';
                 const addressText = order.customerAddress ? escapeHtml(order.customerAddress) : '-';
 
                 const itemsHtml = order.items.map(item => {
@@ -1027,7 +1207,7 @@
                                 <strong>#${order.orderId}</strong> • เวลา ${order.createdAt} • ลูกค้า: <strong>${escapeHtml(order.customerName)}</strong>
                             </div>
                             <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
-                                <span class="pay-pill">${payIcon} ${escapeHtml(payLabel)}</span>
+                                <span class="pay-pill ${isPaid ? 'paid' : ''}">${payIcon} ${escapeHtml(payLabel)}${escapeHtml(payStatusText)}</span>
                                 <span class="status-pill ${isDone ? 'done' : ''}">${order.status}</span>
                             </div>
                         </div>
@@ -1036,7 +1216,7 @@
                         </div>
                         <div style="margin-top:8px;">${itemsHtml}</div>
                         <div style="margin-top:8px; font-size:16px; font-weight:bold; color:#e94e73;">
-                            รวม ${order.totalQty} แก้ว | ยอดสุทธิ ${order.grandTotal} บาท (${escapeHtml(payLabel)})
+                            รวม ${order.totalQty} แก้ว | ยอดสุทธิ ${order.grandTotal} บาท (${escapeHtml(payLabel)}${escapeHtml(payStatusText)})
                         </div>
                         <div class="ticket-actions">
                             ${!isDone ? `
