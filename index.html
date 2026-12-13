@@ -399,6 +399,26 @@
             line-height: 1.6;
         }
 
+        .promptpay-highlight {
+            margin-top: 8px;
+            padding: 10px 12px;
+            border-radius: 9px;
+            background: #ffe8ee;
+            border: 1px solid #ff9eb5;
+            color: #b82548;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .promptpay-num {
+            font-size: 17px;
+            font-weight: bold;
+            letter-spacing: 0.5px;
+        }
+
         /* Merchant Dashboard */
         #merchantView {
             display: none;
@@ -518,8 +538,8 @@
 
         .modal-tabs {
             display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 8px;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 6px;
             margin: 14px 0 16px;
         }
 
@@ -527,11 +547,11 @@
             border: 1px solid #f2b7c5;
             background: #fff5f7;
             color: #c9385b;
-            padding: 9px;
+            padding: 8px 6px;
             border-radius: 10px;
             font-weight: bold;
             cursor: pointer;
-            font-size: 13px;
+            font-size: 12px;
         }
 
         .modal-tab.active {
@@ -796,11 +816,14 @@
                 <div class="merchant-header">
                     <div>
                         <h2 class="section-title" style="margin-bottom:4px;">👩‍🍳 รายการคำสั่งซื้อที่เด้งเข้าหน้าแม่ค้า</h2>
-                        <p style="color:#777; font-size:14px;">
+                        <p id="merchantLoggedInProfile" style="color:#777; font-size:14px;">
                             เฉพาะบัญชีแม่ค้าที่เข้าสู่ระบบแล้ว • ออเดอร์ใหม่จะเด้งขึ้นมาที่นี่อัตโนมัติ
                         </p>
                     </div>
                     <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                        <button type="button" class="small-btn secondary-btn" onclick="openAuthModal('setupMerchant')">
+                            ⚙️ ตั้งชื่อ/รหัสผ่านแม่ค้า
+                        </button>
                         <button type="button" class="small-btn secondary-btn" onclick="clearAllOrders()">
                             ล้างประวัติออเดอร์
                         </button>
@@ -824,25 +847,28 @@
 
     </div>
 
-    <!-- ==================== Modal เข้าสู่ระบบ (แยกแม่ค้า / ลูกค้า) ==================== -->
+    <!-- ==================== Modal เข้าสู่ระบบ (แยกแม่ค้า / ตั้งบัญชีแม่ค้า / ลูกค้า) ==================== -->
     <div id="authModal" class="modal-backdrop" role="dialog" aria-modal="true">
         <div class="modal-card">
             <h3>🔐 เข้าสู่ระบบ Strawberry Yogurt</h3>
-            <p style="font-size:13px; color:#777;">เลือกบทบาทที่ต้องการเข้าสู่ระบบ</p>
+            <p style="font-size:13px; color:#777;">เลือกบทบาทที่ต้องการเข้าสู่ระบบหรือตั้งค่าบัญชี</p>
 
             <div class="modal-tabs">
                 <button type="button" id="tabMerchantLogin" class="modal-tab active" onclick="selectAuthTab('merchant')">
-                    👩‍🍳 บัญชีแม่ค้า
+                    👩‍🍳 เข้าสู่ระบบแม่ค้า
+                </button>
+                <button type="button" id="tabSetupMerchant" class="modal-tab" onclick="selectAuthTab('setupMerchant')">
+                    ✍️ ตั้งบัญชีแม่ค้า
                 </button>
                 <button type="button" id="tabCustomerLogin" class="modal-tab" onclick="selectAuthTab('customer')">
                     🛍️ บัญชีลูกค้า
                 </button>
             </div>
 
-            <!-- ฟอร์มแม่ค้า -->
+            <!-- ฟอร์มเข้าสู่ระบบแม่ค้า -->
             <form id="merchantLoginForm" onsubmit="handleMerchantLogin(event)">
-                <div class="login-hint">
-                    <strong>บัญชีแม่ค้าเริ่มต้น:</strong> ชื่อผู้ใช้ <code>merchant</code> • รหัสผ่าน <code>1234</code>
+                <div id="merchantLoginStatusNote" class="login-hint">
+                    กรอกชื่อผู้ใช้และรหัสผ่านบัญชีแม่ค้าที่ตั้งไว้
                 </div>
                 <div class="form-group" style="margin-bottom:12px;">
                     <label for="merchantUser">ชื่อผู้ใช้แม่ค้า</label>
@@ -854,6 +880,24 @@
                 </div>
                 <button type="submit" class="btn order-btn" style="margin-top:0;">
                     เข้าสู่ระบบหน้าจอแม่ค้า
+                </button>
+            </form>
+
+            <!-- ฟอร์มตั้งชื่อผู้ใช้และรหัสผ่านแม่ค้าเอง -->
+            <form id="merchantSetupForm" style="display:none;" onsubmit="handleMerchantSetup(event)">
+                <div class="login-hint">
+                    ตั้งชื่อผู้ใช้และรหัสผ่านสำหรับบัญชีแม่ค้าของคุณเอง (บันทึกบนเครื่องนี้และเข้าสู่ระบบทันที)
+                </div>
+                <div class="form-group" style="margin-bottom:12px;">
+                    <label for="setupMerchantUser">ตั้งชื่อผู้ใช้แม่ค้า *</label>
+                    <input type="text" id="setupMerchantUser" placeholder="เช่น แม่ค้าสตรอว์เบอร์รี่ หรือ shop_owner" required>
+                </div>
+                <div class="form-group" style="margin-bottom:14px;">
+                    <label for="setupMerchantPass">ตั้งรหัสผ่านแม่ค้า *</label>
+                    <input type="password" id="setupMerchantPass" placeholder="ตั้งรหัสผ่านอย่างน้อย 4 ตัวอักษร" minlength="4" required>
+                </div>
+                <button type="submit" class="btn order-btn" style="margin-top:0;">
+                    บันทึกชื่อและรหัสผ่านแม่ค้า
                 </button>
             </form>
 
@@ -887,12 +931,10 @@
 
     <script>
         const STORAGE_KEY = 'strawberry_yogurt_orders_v1';
+        const MERCHANT_CREDENTIALS_KEY = 'strawberry_yogurt_merchant_creds_v1';
         const MERCHANT_SESSION_KEY = 'strawberry_yogurt_merchant_auth_v1';
         const CUSTOMER_SESSION_KEY = 'strawberry_yogurt_customer_auth_v1';
-        const MERCHANT_CREDENTIALS = {
-            username: 'merchant',
-            password: '1234'
-        };
+        const PROMPTPAY_NUMBER = '0762794489';
 
         const channel = ('BroadcastChannel' in window)
             ? new BroadcastChannel('strawberry_yogurt_channel')
@@ -901,6 +943,7 @@
         let quantity = 1;
         let cart = [];
         let orders = loadOrders();
+        let merchantCredentials = loadMerchantCredentials();
         let isMerchantLoggedIn = loadMerchantSession();
         let currentCustomerAccount = loadCustomerSession();
         let pendingViewAfterLogin = null;
@@ -916,6 +959,25 @@
 
         function saveOrders() {
             localStorage.setItem(STORAGE_KEY, JSON.stringify(orders));
+        }
+
+        function loadMerchantCredentials() {
+            try {
+                const raw = localStorage.getItem(MERCHANT_CREDENTIALS_KEY);
+                return raw ? JSON.parse(raw) : null;
+            } catch (e) {
+                return null;
+            }
+        }
+
+        function saveMerchantCredentials(creds) {
+            try {
+                if (creds) {
+                    localStorage.setItem(MERCHANT_CREDENTIALS_KEY, JSON.stringify(creds));
+                } else {
+                    localStorage.removeItem(MERCHANT_CREDENTIALS_KEY);
+                }
+            } catch (e) {}
         }
 
         function loadMerchantSession() {
@@ -959,18 +1021,36 @@
             const roleTag = document.getElementById('roleStatusTag');
             const btnLogout = document.getElementById('btnLogoutCurrent');
             const custInfo = document.getElementById('customerSessionInfo');
+            const merchantProfileEl = document.getElementById('merchantLoggedInProfile');
+            const merchantLoginNote = document.getElementById('merchantLoginStatusNote');
 
-            if (isMerchantLoggedIn) {
-                roleTag.textContent = '👩‍🍳 เข้าสู่ระบบแม่ค้าแล้ว';
+            // แสดงชื่อผู้ใช้แม่ค้าเฉพาะตอนที่แม่ค้าล็อกอินเข้ามาเท่านั้น
+            if (isMerchantLoggedIn && merchantCredentials) {
+                roleTag.textContent = `👩‍🍳 แม่ค้า: ${merchantCredentials.username}`;
                 btnLogout.style.display = 'inline-block';
                 btnLogout.textContent = 'ออกจากระบบแม่ค้า';
+                if (merchantProfileEl) {
+                    merchantProfileEl.innerHTML = `เข้าสู่ระบบในชื่อผู้ใช้แม่ค้า: <strong>${escapeHtml(merchantCredentials.username)}</strong> • ออเดอร์ใหม่จะเด้งขึ้นมาที่นี่อัตโนมัติ`;
+                }
             } else if (currentCustomerAccount) {
                 roleTag.textContent = `🛍️ ลูกค้า: ${currentCustomerAccount.name}`;
                 btnLogout.style.display = 'inline-block';
                 btnLogout.textContent = 'ออกจากระบบลูกค้า';
+                if (merchantProfileEl) {
+                    merchantProfileEl.textContent = 'เฉพาะบัญชีแม่ค้าที่เข้าสู่ระบบแล้ว • ออเดอร์ใหม่จะเด้งขึ้นมาที่นี่อัตโนมัติ';
+                }
             } else {
                 roleTag.textContent = '🛍️ โหมดลูกค้า (ยังไม่ได้เข้าสู่ระบบ)';
                 btnLogout.style.display = 'none';
+                if (merchantProfileEl) {
+                    merchantProfileEl.textContent = 'เฉพาะบัญชีแม่ค้าที่เข้าสู่ระบบแล้ว • ออเดอร์ใหม่จะเด้งขึ้นมาที่นี่อัตโนมัติ';
+                }
+            }
+
+            if (merchantLoginNote) {
+                merchantLoginNote.innerHTML = merchantCredentials
+                    ? 'มีบัญชีแม่ค้าที่ตั้งไว้แล้ว กรอกชื่อผู้ใช้และรหัสผ่านเพื่อเข้าสู่ระบบ'
+                    : 'ยังไม่ได้ตั้งบัญชีแม่ค้า กรุณากดแท็บ "ตั้งบัญชีแม่ค้า" เพื่อสร้างชื่อผู้ใช้และรหัสผ่านเอง';
             }
 
             if (currentCustomerAccount) {
@@ -989,7 +1069,14 @@
         }
 
         function openAuthModal(defaultTab = 'merchant') {
-            selectAuthTab(defaultTab);
+            let tabToShow = defaultTab;
+            if (defaultTab === 'merchant' && !merchantCredentials) {
+                tabToShow = 'setupMerchant';
+            }
+            if (defaultTab === 'setupMerchant' && merchantCredentials) {
+                document.getElementById('setupMerchantUser').value = merchantCredentials.username || '';
+            }
+            selectAuthTab(tabToShow);
             document.getElementById('authModal').classList.add('show');
         }
 
@@ -1000,21 +1087,55 @@
 
         function selectAuthTab(tab) {
             const tabMerchant = document.getElementById('tabMerchantLogin');
+            const tabSetup = document.getElementById('tabSetupMerchant');
             const tabCustomer = document.getElementById('tabCustomerLogin');
+
             const formMerchant = document.getElementById('merchantLoginForm');
+            const formSetup = document.getElementById('merchantSetupForm');
             const formCustomer = document.getElementById('customerLoginForm');
+
+            tabMerchant.classList.remove('active');
+            tabSetup.classList.remove('active');
+            tabCustomer.classList.remove('active');
+
+            formMerchant.style.display = 'none';
+            formSetup.style.display = 'none';
+            formCustomer.style.display = 'none';
 
             if (tab === 'customer') {
                 tabCustomer.classList.add('active');
-                tabMerchant.classList.remove('active');
                 formCustomer.style.display = 'block';
-                formMerchant.style.display = 'none';
+            } else if (tab === 'setupMerchant') {
+                tabSetup.classList.add('active');
+                formSetup.style.display = 'block';
             } else {
                 tabMerchant.classList.add('active');
-                tabCustomer.classList.remove('active');
                 formMerchant.style.display = 'block';
-                formCustomer.style.display = 'none';
             }
+        }
+
+        function handleMerchantSetup(event) {
+            event.preventDefault();
+            const username = document.getElementById('setupMerchantUser').value.trim();
+            const password = document.getElementById('setupMerchantPass').value.trim();
+
+            if (!username || password.length < 4) {
+                alert('กรุณากรอกชื่อผู้ใช้และรหัสผ่านอย่างน้อย 4 ตัวอักษรครับ');
+                return;
+            }
+
+            merchantCredentials = { username, password };
+            saveMerchantCredentials(merchantCredentials);
+
+            isMerchantLoggedIn = true;
+            saveMerchantSession(true);
+            syncRoleUI();
+
+            const targetView = pendingViewAfterLogin || 'merchant';
+            document.getElementById('authModal').classList.remove('show');
+            pendingViewAfterLogin = null;
+            document.getElementById('setupMerchantPass').value = '';
+            switchView(targetView);
         }
 
         function handleMerchantLogin(event) {
@@ -1022,7 +1143,13 @@
             const user = document.getElementById('merchantUser').value.trim();
             const pass = document.getElementById('merchantPass').value.trim();
 
-            if (user === MERCHANT_CREDENTIALS.username && pass === MERCHANT_CREDENTIALS.password) {
+            if (!merchantCredentials) {
+                alert('ยังไม่ได้ตั้งบัญชีแม่ค้า กรุณาตั้งชื่อผู้ใช้และรหัสผ่านในแท็บ "ตั้งบัญชีแม่ค้า" ก่อนครับ');
+                selectAuthTab('setupMerchant');
+                return;
+            }
+
+            if (user === merchantCredentials.username && pass === merchantCredentials.password) {
                 isMerchantLoggedIn = true;
                 saveMerchantSession(true);
                 syncRoleUI();
@@ -1033,7 +1160,7 @@
                 document.getElementById('merchantPass').value = '';
                 switchView(targetView);
             } else {
-                alert('ชื่อผู้ใช้หรือรหัสผ่านแม่ค้าไม่ถูกต้องครับ (ค่าเริ่มต้น: merchant / 1234)');
+                alert('ชื่อผู้ใช้หรือรหัสผ่านแม่ค้าไม่ถูกต้องครับ');
             }
         }
 
@@ -1118,7 +1245,18 @@
             }
 
             if (method === 'เงินโอน') {
-                hint.innerHTML = '📲 ชำระด้วย<strong>เงินโอน</strong> สามารถโอนผ่านพร้อมเพย์/บัญชีธนาคาร และส่งสลิปให้แม่ค้าได้ครับ';
+                hint.innerHTML = `
+                    <div>📲 ชำระด้วย<strong>เงินโอน</strong> • โอนผ่าน<strong>หมายเลขพร้อมเพย์</strong>ธนาคาร</div>
+                    <div class="promptpay-highlight">
+                        <div>
+                            <div style="font-size:12px; font-weight:bold;">หมายเลขพร้อมเพย์</div>
+                            <div class="promptpay-num">${PROMPTPAY_NUMBER}</div>
+                        </div>
+                        <button type="button" class="small-btn secondary-btn" onclick="copyText('${PROMPTPAY_NUMBER}')">
+                            📋 คัดลอกเบอร์พร้อมเพย์
+                        </button>
+                    </div>
+                `;
             } else {
                 hint.innerHTML = '💵 ชำระด้วย<strong>เงินสด</strong> เมื่อได้รับสินค้าครับ';
             }
@@ -1270,6 +1408,7 @@
                 customerName,
                 customerAddress,
                 paymentMethod,
+                promptPayNumber: paymentMethod === 'เงินโอน' ? PROMPTPAY_NUMBER : null,
                 items: orderItems,
                 totalQty,
                 grandTotal,
@@ -1296,11 +1435,15 @@
         }
 
         function formatOrderText(order) {
+            const payLine = order.paymentMethod === 'เงินโอน'
+                ? `💳 ชำระเงิน: เงินโอน (หมายเลขพร้อมเพย์ ${order.promptPayNumber || PROMPTPAY_NUMBER})`
+                : `💳 ชำระเงิน: ${order.paymentMethod || 'เงินสด'}`;
+
             const lines = [
                 `🍓 คำสั่งซื้อใหม่ #${order.orderId} (${order.createdAt})`,
                 `👤 ลูกค้า: ${order.customerName}`,
                 `📍 ที่อยู่: ${order.customerAddress || '-'}`,
-                `💳 ชำระเงิน: ${order.paymentMethod || 'เงินสด'}`,
+                payLine,
                 `------------------------`
             ];
 
@@ -1319,6 +1462,9 @@
         function showCustomerConfirmation(order) {
             const successBox = document.getElementById('orderSuccess');
             const encodedText = encodeURIComponent(formatOrderText(order));
+            const transferDetail = order.paymentMethod === 'เงินโอน'
+                ? `<br><span style="font-size:13px;">📲 โอนเข้า<strong>หมายเลขพร้อมเพย์</strong>: <strong>${escapeHtml(order.promptPayNumber || PROMPTPAY_NUMBER)}</strong></span>`
+                : '';
 
             successBox.style.display = 'block';
             successBox.style.background = '#e5f8e9';
@@ -1326,7 +1472,7 @@
             successBox.innerHTML = `
                 <strong>✅ ส่งคำสั่งซื้อไปยังแม่ค้าเรียบร้อยแล้ว!</strong><br>
                 รหัสคำสั่งซื้อ: <strong>${order.orderId}</strong> | ชำระโดย: <strong>${escapeHtml(order.paymentMethod)}</strong> | ยอดรวม: <strong>${order.grandTotal} บาท</strong><br>
-                <span style="font-size:13px;">📍 ที่อยู่: ${escapeHtml(order.customerAddress)}</span>
+                <span style="font-size:13px;">📍 ที่อยู่: ${escapeHtml(order.customerAddress)}</span>${transferDetail}
                 <div style="margin-top:10px; display:flex; gap:8px; flex-wrap:wrap;">
                     <button type="button" class="small-btn" style="background:#24783b; color:white;" onclick="switchView('merchant')">
                         👩‍🍳 ดูออเดอร์ที่เด้งไปหน้าแม่ค้า
@@ -1367,6 +1513,9 @@
                 const isDone = order.status === 'เสร็จแล้ว';
                 const payLabel = order.paymentMethod || 'เงินสด';
                 const payIcon = payLabel === 'เงินโอน' ? '📲' : '💵';
+                const promptPayText = payLabel === 'เงินโอน'
+                    ? ` (หมายเลขพร้อมเพย์ ${order.promptPayNumber || PROMPTPAY_NUMBER})`
+                    : '';
                 const addressText = order.customerAddress ? escapeHtml(order.customerAddress) : '-';
 
                 const itemsHtml = order.items.map(item => {
@@ -1387,7 +1536,7 @@
                                 <strong>#${order.orderId}</strong> • เวลา ${order.createdAt} • ลูกค้า: <strong>${escapeHtml(order.customerName)}</strong>
                             </div>
                             <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
-                                <span class="pay-pill">${payIcon} ${escapeHtml(payLabel)}</span>
+                                <span class="pay-pill">${payIcon} ${escapeHtml(payLabel)}${escapeHtml(promptPayText)}</span>
                                 <span class="status-pill ${isDone ? 'done' : ''}">${order.status}</span>
                             </div>
                         </div>
@@ -1396,7 +1545,7 @@
                         </div>
                         <div style="margin-top:8px;">${itemsHtml}</div>
                         <div style="margin-top:8px; font-size:16px; font-weight:bold; color:#e94e73;">
-                            รวม ${order.totalQty} แก้ว | ยอดสุทธิ ${order.grandTotal} บาท (${escapeHtml(payLabel)})
+                            รวม ${order.totalQty} แก้ว | ยอดสุทธิ ${order.grandTotal} บาท (${escapeHtml(payLabel)}${escapeHtml(promptPayText)})
                         </div>
                         <div class="ticket-actions">
                             ${!isDone ? `
@@ -1455,7 +1604,7 @@
 
         function copyText(text) {
             navigator.clipboard.writeText(text).then(() => {
-                alert('คัดลอกข้อความสรุปคำสั่งซื้อเรียบร้อยแล้วครับ');
+                alert('คัดลอกข้อความเรียบร้อยแล้วครับ');
             }).catch(() => {
                 alert('ไม่สามารถคัดลอกอัตโนมัติได้ กรุณาเลือกข้อความด้วยตนเอง');
             });
