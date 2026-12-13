@@ -42,6 +42,8 @@
             background: rgba(255, 255, 255, 0.2);
             padding: 6px;
             border-radius: 999px;
+            flex-wrap: wrap;
+            justify-content: center;
         }
 
         .mode-btn {
@@ -68,6 +70,39 @@
             padding: 2px 7px;
             border-radius: 999px;
             margin-left: 6px;
+        }
+
+        .auth-bar {
+            margin-top: 12px;
+            font-size: 13px;
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .role-tag {
+            background: rgba(255, 255, 255, 0.22);
+            padding: 4px 12px;
+            border-radius: 999px;
+            font-weight: bold;
+        }
+
+        .auth-mini-btn {
+            border: 1px solid rgba(255, 255, 255, 0.7);
+            background: rgba(255, 255, 255, 0.15);
+            color: white;
+            padding: 4px 11px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .auth-mini-btn:hover {
+            background: white;
+            color: #e94e73;
         }
 
         .container {
@@ -119,6 +154,19 @@
             margin-bottom: 20px;
         }
 
+        .customer-account-box {
+            background: #fff5f7;
+            border: 1px solid #f5d5dd;
+            border-radius: 12px;
+            padding: 14px;
+            margin-bottom: 18px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
         .product-image {
             text-align: center;
             font-size: 70px;
@@ -157,6 +205,7 @@
         }
 
         input[type="text"],
+        input[type="password"],
         textarea {
             width: 100%;
             padding: 12px;
@@ -339,6 +388,17 @@
             overflow-wrap: anywhere;
         }
 
+        .payment-box {
+            margin-top: 12px;
+            padding: 12px;
+            border-radius: 10px;
+            background: #fff9fa;
+            border: 1px dashed #f2b7c5;
+            font-size: 13px;
+            color: #6b4c55;
+            line-height: 1.6;
+        }
+
         /* Merchant Dashboard */
         #merchantView {
             display: none;
@@ -400,6 +460,15 @@
             color: #166534;
         }
 
+        .pay-pill {
+            padding: 4px 10px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: bold;
+            background: #eef2ff;
+            color: #3730a3;
+        }
+
         .ticket-actions {
             display: flex;
             gap: 8px;
@@ -414,6 +483,72 @@
             font-size: 13px;
             font-weight: bold;
             cursor: pointer;
+        }
+
+        /* Login Modal */
+        .modal-backdrop {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+        }
+
+        .modal-backdrop.show {
+            display: flex;
+        }
+
+        .modal-card {
+            background: white;
+            max-width: 420px;
+            width: 100%;
+            border-radius: 18px;
+            padding: 24px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.22);
+        }
+
+        .modal-card h3 {
+            color: #e94e73;
+            font-size: 20px;
+            margin-bottom: 6px;
+        }
+
+        .modal-tabs {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            margin: 14px 0 16px;
+        }
+
+        .modal-tab {
+            border: 1px solid #f2b7c5;
+            background: #fff5f7;
+            color: #c9385b;
+            padding: 9px;
+            border-radius: 10px;
+            font-weight: bold;
+            cursor: pointer;
+            font-size: 13px;
+        }
+
+        .modal-tab.active {
+            background: #ff6b8a;
+            color: white;
+            border-color: #ff6b8a;
+        }
+
+        .login-hint {
+            background: #fff9fa;
+            border: 1px dashed #f2b7c5;
+            border-radius: 10px;
+            padding: 10px 12px;
+            font-size: 12px;
+            color: #77555f;
+            margin-bottom: 12px;
+            line-height: 1.5;
         }
 
         footer {
@@ -453,4 +588,903 @@
 
     <header>
         <h1>🍓 Strawberry Yogurt</h1>
-        <p
+        <p>Fresh Yogurt • Fresh Strawberry • Happiness</p>
+
+        <div class="mode-switch">
+            <button type="button" id="btnCustomerView" class="mode-btn active" onclick="switchView('customer')">
+                🛍️ หน้าสั่งซื้อลูกค้า
+            </button>
+            <button type="button" id="btnMerchantView" class="mode-btn" onclick="switchView('merchant')">
+                👩‍🍳 หน้าจอแม่ค้า <span id="incomingBadge" class="badge">0</span>
+            </button>
+        </div>
+
+        <div class="auth-bar" id="headerAuthBar">
+            <span class="role-tag" id="roleStatusTag">🛍️ โหมดลูกค้า (ยังไม่ได้เข้าสู่ระบบ)</span>
+            <button type="button" class="auth-mini-btn" id="btnOpenAuthModal" onclick="openAuthModal('merchant')">
+                🔐 เข้าสู่ระบบแม่ค้า / ลูกค้า
+            </button>
+            <button type="button" class="auth-mini-btn" id="btnLogoutCurrent" style="display:none;" onclick="logoutCurrentRole()">
+                ออกจากระบบ
+            </button>
+        </div>
+    </header>
+
+    <div class="container">
+
+        <!-- ==================== มุมมองลูกค้า ==================== -->
+        <div id="customerView">
+            <div class="hero">
+                <div class="emoji">🍓🥣</div>
+                <h2>ความอร่อยที่คุณเลือกได้!</h2>
+                <p>สตรอว์เบอร์รี่โยเกิร์ตสดใหม่ เลือกท็อปปิ้งได้ตามใจคุณ</p>
+            </div>
+
+            <div class="shop-layout">
+                <!-- ฝั่งซ้าย: เลือกเมนู -->
+                <div class="card">
+                    <h2 class="section-title">🍓 เลือกเมนูของคุณ</h2>
+
+                    <div class="customer-account-box">
+                        <div id="customerSessionInfo" style="font-size:13px; color:#6b4c55;">
+                            <strong>บัญชีลูกค้า:</strong> สั่งซื้อแบบทั่วไป (หรือเข้าสู่ระบบเพื่อบันทึกชื่อและที่อยู่)
+                        </div>
+                        <button type="button" class="small-btn secondary-btn" onclick="openAuthModal('customer')">
+                            👤 เข้าสู่ระบบลูกค้า
+                        </button>
+                    </div>
+
+                    <div class="product-image">🍓🥣</div>
+                    <div class="product-name">Strawberry Yogurt</div>
+                    <div class="product-description">
+                        โยเกิร์ตเนื้อเนียน หอมหวาน พร้อมสตรอว์เบอร์รี่แสนอร่อย
+                    </div>
+                    <div class="price">เริ่มต้น 35 บาท</div>
+
+                    <!-- ชื่อลูกค้า -->
+                    <div class="form-group">
+                        <label for="customerName">ชื่อลูกค้า *</label>
+                        <input type="text" id="customerName" placeholder="กรอกชื่อของคุณ เช่น คุณมายด์">
+                    </div>
+
+                    <!-- ที่อยู่จัดส่ง -->
+                    <div class="form-group">
+                        <label for="customerAddress">ที่อยู่สำหรับจัดส่ง *</label>
+                        <textarea id="customerAddress" rows="2" placeholder="กรอกบ้านเลขที่ ซอย ถนน ตำบล/แขวง อำเภอ/เขต หรือจุดสังเกต..."></textarea>
+                    </div>
+
+                    <!-- ขนาด -->
+                    <div class="form-group">
+                        <label>เลือกขนาด</label>
+                        <div class="options">
+                            <label class="option">
+                                <input type="radio" name="size" value="35" data-size-name="เล็ก" checked onchange="calculate()">
+                                <span>เล็ก 35 บาท</span>
+                            </label>
+                            <label class="option">
+                                <input type="radio" name="size" value="45" data-size-name="กลาง" onchange="calculate()">
+                                <span>กลาง 45 บาท</span>
+                            </label>
+                            <label class="option">
+                                <input type="radio" name="size" value="55" data-size-name="ใหญ่" onchange="calculate()">
+                                <span>ใหญ่ 55 บาท</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- ท็อปปิ้ง -->
+                    <div class="form-group">
+                        <label>🍬 เลือกท็อปปิ้งเพิ่มเติม</label>
+                        <div class="options">
+                            <label class="option">
+                                <input type="checkbox" class="topping" value="10" data-name="สตรอว์เบอร์รี่สด" onchange="calculate()">
+                                <span>🍓 สตรอว์เบอร์รี่สด +10 บาท</span>
+                            </label>
+                            <label class="option">
+                                <input type="checkbox" class="topping" value="10" data-name="บลูเบอร์รี่" onchange="calculate()">
+                                <span>🫐 บลูเบอร์รี่ +10 บาท</span>
+                            </label>
+                            <label class="option">
+                                <input type="checkbox" class="topping" value="5" data-name="คอนเฟลก" onchange="calculate()">
+                                <span>🥣 คอนเฟลก +5 บาท</span>
+                            </label>
+                            <label class="option">
+                                <input type="checkbox" class="topping" value="5" data-name="โอรีโอ้" onchange="calculate()">
+                                <span>🍪 โอรีโอ้ +5 บาท</span>
+                            </label>
+                            <label class="option">
+                                <input type="checkbox" class="topping" value="10" data-name="อัลมอนด์" onchange="calculate()">
+                                <span>🥜 อัลมอนด์ +10 บาท</span>
+                            </label>
+                            <label class="option">
+                                <input type="checkbox" class="topping" value="5" data-name="เยลลี่" onchange="calculate()">
+                                <span>🍬 เยลลี่ +5 บาท</span>
+                            </label>
+                            <label class="option">
+                                <input type="checkbox" class="topping" value="10" data-name="วิปครีม" onchange="calculate()">
+                                <span>🍦 วิปครีม +10 บาท</span>
+                            </label>
+                            <label class="option">
+                                <input type="checkbox" class="topping" value="5" data-name="ช็อกโกแลต" onchange="calculate()">
+                                <span>🍫 ช็อกโกแลต +5 บาท</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- จำนวน -->
+                    <div class="form-group">
+                        <label>จำนวนสินค้า</label>
+                        <div class="quantity">
+                            <button onclick="changeQuantity(-1)" type="button">-</button>
+                            <span id="quantity">1</span>
+                            <button onclick="changeQuantity(1)" type="button">+</button>
+                        </div>
+                    </div>
+
+                    <!-- หมายเหตุ -->
+                    <div class="form-group">
+                        <label for="note">หมายเหตุเพิ่มเติม</label>
+                        <textarea id="note" rows="3" placeholder="เช่น หวานน้อย แยกท็อปปิ้ง ฝากไว้หน้าบ้าน..."></textarea>
+                    </div>
+
+                    <!-- สรุปรายการแก้วนี้ (คิดเงินอัตโนมัติ) -->
+                    <div class="summary">
+                        <h3>🧮 สรุปราคาแก้วนี้ (อัตโนมัติ)</h3>
+                        <p><strong>ขนาด:</strong> <span id="summarySize">เล็ก (35 บาท)</span></p>
+                        <p><strong>ท็อปปิ้ง:</strong> <span id="summaryToppings">ไม่มี</span></p>
+                        <p><strong>ราคาต่อแก้ว:</strong> <span id="unitPrice">35</span> บาท</p>
+                        <p><strong>จำนวน:</strong> <span id="summaryQty">1</span> แก้ว</p>
+                        <div class="total">
+                            ยอดแก้วนี้: <span id="itemTotal">35</span> บาท
+                        </div>
+                    </div>
+
+                    <button type="button" class="btn cart-btn" onclick="addToCart()">
+                        🛒 เพิ่มลงตะกร้า
+                    </button>
+                </div>
+
+                <!-- ฝั่งขวา: ตะกร้าสินค้า & กดสั่งซื้อ -->
+                <div class="card">
+                    <h2 class="section-title">🛒 ตะกร้าสินค้าของคุณ</h2>
+
+                    <div id="cartList">
+                        <p style="color:#888; text-align:center; padding:18px 0;">
+                            ยังไม่มีสินค้าในตะกร้า สามารถกด "เพิ่มลงตะกร้า" หรือกดสั่งซื้อแก้วปัจจุบันได้เลย
+                        </p>
+                    </div>
+
+                    <!-- วิธีชำระเงิน: เงินสด / เงินโอน -->
+                    <div class="form-group" style="margin-top:16px; margin-bottom:12px;">
+                        <label>💵 วิธีชำระเงิน</label>
+                        <div class="options">
+                            <label class="option">
+                                <input type="radio" name="paymentMethod" value="เงินสด" checked onchange="updatePaymentHint()">
+                                <span>💵 เงินสด</span>
+                            </label>
+                            <label class="option">
+                                <input type="radio" name="paymentMethod" value="เงินโอน" onchange="updatePaymentHint()">
+                                <span>📲 เงินโอน</span>
+                            </label>
+                        </div>
+                        <div id="paymentHint" class="payment-box">
+                            💵 ชำระด้วย<strong>เงินสด</strong> เมื่อได้รับสินค้าครับ
+                        </div>
+                    </div>
+
+                    <div class="summary">
+                        <h3>💳 ยอดรวมทั้งหมดในตะกร้า</h3>
+                        <p><strong>จำนวนแก้วรวม:</strong> <span id="cartTotalQty">0</span> แก้ว</p>
+                        <p><strong>วิธีชำระเงิน:</strong> <span id="summaryPayment">เงินสด</span></p>
+                        <div class="total">
+                            ยอดสุทธิ: <span id="cartGrandTotal">0</span> บาท
+                        </div>
+                    </div>
+
+                    <button type="button" class="btn order-btn" onclick="submitOrder()">
+                        🚀 ยืนยันคำสั่งซื้อ (ส่งให้แม่ค้า)
+                    </button>
+
+                    <div id="orderSuccess" class="success"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ==================== มุมมองแม่ค้า ==================== -->
+        <div id="merchantView">
+            <div class="card">
+                <div class="merchant-header">
+                    <div>
+                        <h2 class="section-title" style="margin-bottom:4px;">👩‍🍳 รายการคำสั่งซื้อที่เด้งเข้าหน้าแม่ค้า</h2>
+                        <p style="color:#777; font-size:14px;">
+                            เฉพาะบัญชีแม่ค้าที่เข้าสู่ระบบแล้ว • ออเดอร์ใหม่จะเด้งขึ้นมาที่นี่อัตโนมัติ
+                        </p>
+                    </div>
+                    <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                        <button type="button" class="small-btn secondary-btn" onclick="clearAllOrders()">
+                            ล้างประวัติออเดอร์
+                        </button>
+                        <button type="button" class="small-btn secondary-btn" onclick="logoutMerchant()">
+                            ออกจากระบบแม่ค้า
+                        </button>
+                    </div>
+                </div>
+
+                <div id="merchantAlert" class="merchant-alert">
+                    🔔 มีคำสั่งซื้อใหม่เข้ามา! เลื่อนดูด้านล่างได้เลยครับ
+                </div>
+
+                <div id="merchantOrdersList">
+                    <p style="color:#888; text-align:center; padding:24px 0;">
+                        ยังไม่มีคำสั่งซื้อเข้ามาในขณะนี้
+                    </p>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- ==================== Modal เข้าสู่ระบบ (แยกแม่ค้า / ลูกค้า) ==================== -->
+    <div id="authModal" class="modal-backdrop" role="dialog" aria-modal="true">
+        <div class="modal-card">
+            <h3>🔐 เข้าสู่ระบบ Strawberry Yogurt</h3>
+            <p style="font-size:13px; color:#777;">เลือกบทบาทที่ต้องการเข้าสู่ระบบ</p>
+
+            <div class="modal-tabs">
+                <button type="button" id="tabMerchantLogin" class="modal-tab active" onclick="selectAuthTab('merchant')">
+                    👩‍🍳 บัญชีแม่ค้า
+                </button>
+                <button type="button" id="tabCustomerLogin" class="modal-tab" onclick="selectAuthTab('customer')">
+                    🛍️ บัญชีลูกค้า
+                </button>
+            </div>
+
+            <!-- ฟอร์มแม่ค้า -->
+            <form id="merchantLoginForm" onsubmit="handleMerchantLogin(event)">
+                <div class="login-hint">
+                    <strong>บัญชีแม่ค้าเริ่มต้น:</strong> ชื่อผู้ใช้ <code>merchant</code> • รหัสผ่าน <code>1234</code>
+                </div>
+                <div class="form-group" style="margin-bottom:12px;">
+                    <label for="merchantUser">ชื่อผู้ใช้แม่ค้า</label>
+                    <input type="text" id="merchantUser" placeholder="กรอกชื่อผู้ใช้แม่ค้า" required>
+                </div>
+                <div class="form-group" style="margin-bottom:14px;">
+                    <label for="merchantPass">รหัสผ่านแม่ค้า</label>
+                    <input type="password" id="merchantPass" placeholder="กรอกรหัสผ่านแม่ค้า" required>
+                </div>
+                <button type="submit" class="btn order-btn" style="margin-top:0;">
+                    เข้าสู่ระบบหน้าจอแม่ค้า
+                </button>
+            </form>
+
+            <!-- ฟอร์มลูกค้า -->
+            <form id="customerLoginForm" style="display:none;" onsubmit="handleCustomerLogin(event)">
+                <div class="login-hint">
+                    เข้าสู่ระบบลูกค้าเพื่อกรอกชื่อและที่อยู่ให้อัตโนมัติเวลาสั่งซื้อ
+                </div>
+                <div class="form-group" style="margin-bottom:12px;">
+                    <label for="loginCustomerName">ชื่อลูกค้า *</label>
+                    <input type="text" id="loginCustomerName" placeholder="เช่น คุณมายด์" required>
+                </div>
+                <div class="form-group" style="margin-bottom:14px;">
+                    <label for="loginCustomerAddress">ที่อยู่จัดส่งเริ่มต้น (ไม่บังคับ)</label>
+                    <textarea id="loginCustomerAddress" rows="2" placeholder="บ้านเลขที่ ซอย ถนน..."></textarea>
+                </div>
+                <button type="submit" class="btn cart-btn" style="margin-top:0;">
+                    เข้าสู่ระบบบัญชีลูกค้า
+                </button>
+            </form>
+
+            <button type="button" class="btn secondary-btn" onclick="closeAuthModal()">
+                ปิดหน้าต่าง
+            </button>
+        </div>
+    </div>
+
+    <footer>
+        Strawberry Yogurt Shop • Fresh & Sweet Every Day 🍓
+    </footer>
+
+    <script>
+        const STORAGE_KEY = 'strawberry_yogurt_orders_v1';
+        const MERCHANT_SESSION_KEY = 'strawberry_yogurt_merchant_auth_v1';
+        const CUSTOMER_SESSION_KEY = 'strawberry_yogurt_customer_auth_v1';
+        const MERCHANT_CREDENTIALS = {
+            username: 'merchant',
+            password: '1234'
+        };
+
+        const channel = ('BroadcastChannel' in window)
+            ? new BroadcastChannel('strawberry_yogurt_channel')
+            : null;
+
+        let quantity = 1;
+        let cart = [];
+        let orders = loadOrders();
+        let isMerchantLoggedIn = loadMerchantSession();
+        let currentCustomerAccount = loadCustomerSession();
+        let pendingViewAfterLogin = null;
+
+        function loadOrders() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                return raw ? JSON.parse(raw) : [];
+            } catch (e) {
+                return [];
+            }
+        }
+
+        function saveOrders() {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(orders));
+        }
+
+        function loadMerchantSession() {
+            try {
+                return sessionStorage.getItem(MERCHANT_SESSION_KEY) === 'true';
+            } catch (e) {
+                return false;
+            }
+        }
+
+        function saveMerchantSession(flag) {
+            try {
+                if (flag) {
+                    sessionStorage.setItem(MERCHANT_SESSION_KEY, 'true');
+                } else {
+                    sessionStorage.removeItem(MERCHANT_SESSION_KEY);
+                }
+            } catch (e) {}
+        }
+
+        function loadCustomerSession() {
+            try {
+                const raw = localStorage.getItem(CUSTOMER_SESSION_KEY);
+                return raw ? JSON.parse(raw) : null;
+            } catch (e) {
+                return null;
+            }
+        }
+
+        function saveCustomerSession(account) {
+            try {
+                if (account) {
+                    localStorage.setItem(CUSTOMER_SESSION_KEY, JSON.stringify(account));
+                } else {
+                    localStorage.removeItem(CUSTOMER_SESSION_KEY);
+                }
+            } catch (e) {}
+        }
+
+        function syncRoleUI() {
+            const roleTag = document.getElementById('roleStatusTag');
+            const btnLogout = document.getElementById('btnLogoutCurrent');
+            const custInfo = document.getElementById('customerSessionInfo');
+
+            if (isMerchantLoggedIn) {
+                roleTag.textContent = '👩‍🍳 เข้าสู่ระบบแม่ค้าแล้ว';
+                btnLogout.style.display = 'inline-block';
+                btnLogout.textContent = 'ออกจากระบบแม่ค้า';
+            } else if (currentCustomerAccount) {
+                roleTag.textContent = `🛍️ ลูกค้า: ${currentCustomerAccount.name}`;
+                btnLogout.style.display = 'inline-block';
+                btnLogout.textContent = 'ออกจากระบบลูกค้า';
+            } else {
+                roleTag.textContent = '🛍️ โหมดลูกค้า (ยังไม่ได้เข้าสู่ระบบ)';
+                btnLogout.style.display = 'none';
+            }
+
+            if (currentCustomerAccount) {
+                custInfo.innerHTML = `<strong>บัญชีลูกค้า:</strong> เข้าสู่ระบบในชื่อ <strong>${escapeHtml(currentCustomerAccount.name)}</strong> แล้ว`;
+                const nameInput = document.getElementById('customerName');
+                const addrInput = document.getElementById('customerAddress');
+                if (nameInput && !nameInput.value.trim()) {
+                    nameInput.value = currentCustomerAccount.name;
+                }
+                if (addrInput && !addrInput.value.trim() && currentCustomerAccount.address) {
+                    addrInput.value = currentCustomerAccount.address;
+                }
+            } else {
+                custInfo.innerHTML = `<strong>บัญชีลูกค้า:</strong> สั่งซื้อแบบทั่วไป (หรือเข้าสู่ระบบเพื่อบันทึกชื่อและที่อยู่)`;
+            }
+        }
+
+        function openAuthModal(defaultTab = 'merchant') {
+            selectAuthTab(defaultTab);
+            document.getElementById('authModal').classList.add('show');
+        }
+
+        function closeAuthModal() {
+            document.getElementById('authModal').classList.remove('show');
+            pendingViewAfterLogin = null;
+        }
+
+        function selectAuthTab(tab) {
+            const tabMerchant = document.getElementById('tabMerchantLogin');
+            const tabCustomer = document.getElementById('tabCustomerLogin');
+            const formMerchant = document.getElementById('merchantLoginForm');
+            const formCustomer = document.getElementById('customerLoginForm');
+
+            if (tab === 'customer') {
+                tabCustomer.classList.add('active');
+                tabMerchant.classList.remove('active');
+                formCustomer.style.display = 'block';
+                formMerchant.style.display = 'none';
+            } else {
+                tabMerchant.classList.add('active');
+                tabCustomer.classList.remove('active');
+                formMerchant.style.display = 'block';
+                formCustomer.style.display = 'none';
+            }
+        }
+
+        function handleMerchantLogin(event) {
+            event.preventDefault();
+            const user = document.getElementById('merchantUser').value.trim();
+            const pass = document.getElementById('merchantPass').value.trim();
+
+            if (user === MERCHANT_CREDENTIALS.username && pass === MERCHANT_CREDENTIALS.password) {
+                isMerchantLoggedIn = true;
+                saveMerchantSession(true);
+                syncRoleUI();
+                const targetView = pendingViewAfterLogin || 'merchant';
+                document.getElementById('authModal').classList.remove('show');
+                pendingViewAfterLogin = null;
+                document.getElementById('merchantUser').value = '';
+                document.getElementById('merchantPass').value = '';
+                switchView(targetView);
+            } else {
+                alert('ชื่อผู้ใช้หรือรหัสผ่านแม่ค้าไม่ถูกต้องครับ (ค่าเริ่มต้น: merchant / 1234)');
+            }
+        }
+
+        function handleCustomerLogin(event) {
+            event.preventDefault();
+            const name = document.getElementById('loginCustomerName').value.trim();
+            const address = document.getElementById('loginCustomerAddress').value.trim();
+            if (!name) return;
+
+            currentCustomerAccount = { name, address };
+            saveCustomerSession(currentCustomerAccount);
+
+            document.getElementById('customerName').value = name;
+            if (address) {
+                document.getElementById('customerAddress').value = address;
+            }
+
+            syncRoleUI();
+            document.getElementById('authModal').classList.remove('show');
+            pendingViewAfterLogin = null;
+            switchView('customer');
+        }
+
+        function logoutMerchant() {
+            isMerchantLoggedIn = false;
+            saveMerchantSession(false);
+            syncRoleUI();
+            switchView('customer');
+        }
+
+        function logoutCurrentRole() {
+            if (isMerchantLoggedIn) {
+                logoutMerchant();
+            } else if (currentCustomerAccount) {
+                currentCustomerAccount = null;
+                saveCustomerSession(null);
+                syncRoleUI();
+            }
+        }
+
+        function changeQuantity(delta) {
+            quantity = Math.max(1, quantity + delta);
+            document.getElementById('quantity').textContent = quantity;
+            calculate();
+        }
+
+        function getCurrentConfiguration() {
+            const sizeInput = document.querySelector('input[name="size"]:checked');
+            const sizePrice = Number(sizeInput.value);
+            const sizeName = sizeInput.dataset.sizeName;
+
+            const checkedToppings = Array.from(document.querySelectorAll('.topping:checked'));
+            const toppingNames = checkedToppings.map(el => el.dataset.name);
+            const toppingsPrice = checkedToppings.reduce((sum, el) => sum + Number(el.value), 0);
+
+            const unitPrice = sizePrice + toppingsPrice;
+            const totalPrice = unitPrice * quantity;
+
+            return {
+                sizeName,
+                sizePrice,
+                toppingNames,
+                toppingsPrice,
+                unitPrice,
+                quantity,
+                totalPrice
+            };
+        }
+
+        function getSelectedPaymentMethod() {
+            const payInput = document.querySelector('input[name="paymentMethod"]:checked');
+            return payInput ? payInput.value : 'เงินสด';
+        }
+
+        function updatePaymentHint() {
+            const method = getSelectedPaymentMethod();
+            const hint = document.getElementById('paymentHint');
+            const summaryPayment = document.getElementById('summaryPayment');
+
+            if (summaryPayment) {
+                summaryPayment.textContent = method;
+            }
+
+            if (method === 'เงินโอน') {
+                hint.innerHTML = '📲 ชำระด้วย<strong>เงินโอน</strong> สามารถโอนผ่านพร้อมเพย์/บัญชีธนาคาร และส่งสลิปให้แม่ค้าได้ครับ';
+            } else {
+                hint.innerHTML = '💵 ชำระด้วย<strong>เงินสด</strong> เมื่อได้รับสินค้าครับ';
+            }
+        }
+
+        // รวมยอดคิดเงินอัตโนมัติสำหรับแก้วที่กำลังเลือก
+        function calculate() {
+            const cfg = getCurrentConfiguration();
+
+            document.getElementById('summarySize').textContent = `${cfg.sizeName} (${cfg.sizePrice} บาท)`;
+            document.getElementById('summaryToppings').textContent =
+                cfg.toppingNames.length > 0 ? cfg.toppingNames.join(', ') : 'ไม่มี';
+            document.getElementById('unitPrice').textContent = cfg.unitPrice;
+            document.getElementById('summaryQty').textContent = cfg.quantity;
+            document.getElementById('itemTotal').textContent = cfg.totalPrice;
+        }
+
+        // เพิ่มลงตะกร้า
+        function addToCart() {
+            const cfg = getCurrentConfiguration();
+            const note = document.getElementById('note').value.trim();
+
+            cart.push({
+                id: Date.now() + Math.random(),
+                name: 'Strawberry Yogurt',
+                sizeName: cfg.sizeName,
+                sizePrice: cfg.sizePrice,
+                toppings: cfg.toppingNames,
+                toppingsPrice: cfg.toppingsPrice,
+                unitPrice: cfg.unitPrice,
+                quantity: cfg.quantity,
+                totalPrice: cfg.totalPrice,
+                note
+            });
+
+            renderCart();
+            resetItemSelection();
+
+            const successBox = document.getElementById('orderSuccess');
+            successBox.style.display = 'block';
+            successBox.style.background = '#fff0f4';
+            successBox.style.color = '#b8294d';
+            successBox.innerHTML = '🛒 เพิ่มรายการลงตะกร้าเรียบร้อยแล้ว!';
+        }
+
+        function resetItemSelection() {
+            quantity = 1;
+            document.getElementById('quantity').textContent = '1';
+            document.querySelectorAll('.topping:checked').forEach(cb => cb.checked = false);
+            calculate();
+        }
+
+        function removeFromCart(id) {
+            cart = cart.filter(item => item.id !== id);
+            renderCart();
+        }
+
+        function renderCart() {
+            const cartList = document.getElementById('cartList');
+            const totalQtyEl = document.getElementById('cartTotalQty');
+            const grandTotalEl = document.getElementById('cartGrandTotal');
+
+            if (cart.length === 0) {
+                cartList.innerHTML = `
+                    <p style="color:#888; text-align:center; padding:18px 0;">
+                        ยังไม่มีสินค้าในตะกร้า สามารถกด "เพิ่มลงตะกร้า" หรือกดสั่งซื้อแก้วปัจจุบันได้เลย
+                    </p>
+                `;
+                totalQtyEl.textContent = '0';
+                grandTotalEl.textContent = '0';
+                return;
+            }
+
+            let totalQty = 0;
+            let grandTotal = 0;
+
+            cartList.innerHTML = cart.map((item, idx) => {
+                totalQty += item.quantity;
+                grandTotal += item.totalPrice;
+
+                const toppingText = item.toppings.length > 0
+                    ? `ท็อปปิ้ง: ${item.toppings.join(', ')}`
+                    : 'ไม่มีท็อปปิ้ง';
+
+                const noteText = item.note ? `<div class="cart-item-meta">หมายเหตุ: ${escapeHtml(item.note)}</div>` : '';
+
+                return `
+                    <div class="cart-item">
+                        <div class="cart-item-top">
+                            <span>#${idx + 1} ${item.name} (${item.sizeName}) x${item.quantity}</span>
+                            <div>
+                                <span style="color:#e94e73; margin-right:8px;">${item.totalPrice} บาท</span>
+                                <button type="button" class="remove-btn" onclick="removeFromCart(${item.id})">ลบ</button>
+                            </div>
+                        </div>
+                        <div class="cart-item-meta">${toppingText} (แก้วละ ${item.unitPrice} บาท)</div>
+                        ${noteText}
+                    </div>
+                `;
+            }).join('');
+
+            totalQtyEl.textContent = totalQty;
+            grandTotalEl.textContent = grandTotal;
+        }
+
+        // กดยืนยันคำสั่งซื้อ -> ส่งเด้งไปที่แม่ค้า
+        function submitOrder() {
+            const customerName = document.getElementById('customerName').value.trim();
+            if (!customerName) {
+                alert('กรุณากรอกชื่อลูกค้าก่อนสั่งซื้อครับ');
+                document.getElementById('customerName').focus();
+                return;
+            }
+
+            const customerAddress = document.getElementById('customerAddress').value.trim();
+            if (!customerAddress) {
+                alert('กรุณากรอกที่อยู่สำหรับจัดส่งก่อนสั่งซื้อครับ');
+                document.getElementById('customerAddress').focus();
+                return;
+            }
+
+            const paymentMethod = getSelectedPaymentMethod();
+            let orderItems = [...cart];
+
+            // หากยังไม่ได้กดเพิ่มลงตะกร้า แต่เลือกแก้วไว้อยู่ ให้รวมแก้วปัจจุบันเป็นออเดอร์ให้อัตโนมัติ
+            if (orderItems.length === 0) {
+                const cfg = getCurrentConfiguration();
+                const note = document.getElementById('note').value.trim();
+                orderItems = [{
+                    id: Date.now(),
+                    name: 'Strawberry Yogurt',
+                    sizeName: cfg.sizeName,
+                    sizePrice: cfg.sizePrice,
+                    toppings: cfg.toppingNames,
+                    toppingsPrice: cfg.toppingsPrice,
+                    unitPrice: cfg.unitPrice,
+                    quantity: cfg.quantity,
+                    totalPrice: cfg.totalPrice,
+                    note
+                }];
+            }
+
+            const totalQty = orderItems.reduce((sum, item) => sum + item.quantity, 0);
+            const grandTotal = orderItems.reduce((sum, item) => sum + item.totalPrice, 0);
+
+            const newOrder = {
+                orderId: 'ORD-' + String(Date.now()).slice(-6),
+                createdAt: new Date().toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit', second: '2-digit' }),
+                customerName,
+                customerAddress,
+                paymentMethod,
+                items: orderItems,
+                totalQty,
+                grandTotal,
+                status: 'ออเดอร์ใหม่',
+                isNew: true
+            };
+
+            orders.unshift(newOrder);
+            saveOrders();
+
+            // แจ้งเตือนข้ามแท็บไปที่หน้าจอแม่ค้า
+            if (channel) {
+                channel.postMessage({ type: 'NEW_ORDER', order: newOrder });
+            }
+
+            renderMerchantOrders(true);
+            showCustomerConfirmation(newOrder);
+
+            // เคลียร์ตะกร้าและหมายเหตุหลังสั่งสำเร็จ
+            cart = [];
+            document.getElementById('note').value = '';
+            renderCart();
+            resetItemSelection();
+        }
+
+        function formatOrderText(order) {
+            const lines = [
+                `🍓 คำสั่งซื้อใหม่ #${order.orderId} (${order.createdAt})`,
+                `👤 ลูกค้า: ${order.customerName}`,
+                `📍 ที่อยู่: ${order.customerAddress || '-'}`,
+                `💳 ชำระเงิน: ${order.paymentMethod || 'เงินสด'}`,
+                `------------------------`
+            ];
+
+            order.items.forEach((item, i) => {
+                const tops = item.toppings.length > 0 ? item.toppings.join(', ') : 'ไม่มีท็อปปิ้ง';
+                lines.push(`${i + 1}. ${item.name} ขนาด${item.sizeName} x${item.quantity} = ${item.totalPrice} บาท`);
+                lines.push(`   • ท็อปปิ้ง: ${tops}`);
+                if (item.note) lines.push(`   • หมายเหตุ: ${item.note}`);
+            });
+
+            lines.push(`------------------------`);
+            lines.push(`รวมทั้งหมด: ${order.totalQty} แก้ว | ยอดสุทธิ ${order.grandTotal} บาท`);
+            return lines.join('\n');
+        }
+
+        function showCustomerConfirmation(order) {
+            const successBox = document.getElementById('orderSuccess');
+            const encodedText = encodeURIComponent(formatOrderText(order));
+
+            successBox.style.display = 'block';
+            successBox.style.background = '#e5f8e9';
+            successBox.style.color = '#24783b';
+            successBox.innerHTML = `
+                <strong>✅ ส่งคำสั่งซื้อไปยังแม่ค้าเรียบร้อยแล้ว!</strong><br>
+                รหัสคำสั่งซื้อ: <strong>${order.orderId}</strong> | ชำระโดย: <strong>${escapeHtml(order.paymentMethod)}</strong> | ยอดรวม: <strong>${order.grandTotal} บาท</strong><br>
+                <span style="font-size:13px;">📍 ที่อยู่: ${escapeHtml(order.customerAddress)}</span>
+                <div style="margin-top:10px; display:flex; gap:8px; flex-wrap:wrap;">
+                    <button type="button" class="small-btn" style="background:#24783b; color:white;" onclick="switchView('merchant')">
+                        👩‍🍳 ดูออเดอร์ที่เด้งไปหน้าแม่ค้า
+                    </button>
+                    <button type="button" class="small-btn" style="background:#eef7f0; color:#24783b; border:1px solid #24783b;" onclick='copyText(${JSON.stringify(formatOrderText(order))})'>
+                        📋 คัดลอกข้อความส่งแชตแม่ค้า
+                    </button>
+                    <a href="https://line.me/R/msg/text/?${encodedText}" target="_blank" rel="noopener"
+                       style="display:inline-flex; align-items:center; background:#06c755; color:white; text-decoration:none; padding:8px 12px; border-radius:8px; font-size:13px; font-weight:bold;">
+                        💬 ส่งเข้า LINE
+                    </a>
+                </div>
+            `;
+        }
+
+        function renderMerchantOrders(triggerAlert = false) {
+            const container = document.getElementById('merchantOrdersList');
+            const badge = document.getElementById('incomingBadge');
+            const alertBox = document.getElementById('merchantAlert');
+
+            const pendingCount = orders.filter(o => o.status !== 'เสร็จแล้ว').length;
+            badge.textContent = pendingCount;
+
+            if (triggerAlert && isMerchantLoggedIn) {
+                alertBox.style.display = 'block';
+            }
+
+            if (orders.length === 0) {
+                container.innerHTML = `
+                    <p style="color:#888; text-align:center; padding:24px 0;">
+                        ยังไม่มีคำสั่งซื้อเข้ามาในขณะนี้
+                    </p>
+                `;
+                return;
+            }
+
+            container.innerHTML = orders.map((order, idx) => {
+                const isDone = order.status === 'เสร็จแล้ว';
+                const payLabel = order.paymentMethod || 'เงินสด';
+                const payIcon = payLabel === 'เงินโอน' ? '📲' : '💵';
+                const addressText = order.customerAddress ? escapeHtml(order.customerAddress) : '-';
+
+                const itemsHtml = order.items.map(item => {
+                    const tops = item.toppings.length > 0 ? item.toppings.join(', ') : 'ไม่มีท็อปปิ้ง';
+                    return `
+                        <div style="margin-bottom:6px; padding-left:8px; border-left:2px solid #ffb3c6;">
+                            <strong>${item.name}</strong> (ขนาด${item.sizeName}) x${item.quantity} — <strong>${item.totalPrice} บาท</strong><br>
+                            <span style="font-size:13px; color:#666;">ท็อปปิ้ง: ${tops}</span>
+                            ${item.note ? `<div style="font-size:13px; color:#c9385b;">หมายเหตุ: ${escapeHtml(item.note)}</div>` : ''}
+                        </div>
+                    `;
+                }).join('');
+
+                return `
+                    <div class="order-ticket ${!isDone && idx === 0 ? 'new-order' : ''}">
+                        <div class="ticket-top">
+                            <div>
+                                <strong>#${order.orderId}</strong> • เวลา ${order.createdAt} • ลูกค้า: <strong>${escapeHtml(order.customerName)}</strong>
+                            </div>
+                            <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
+                                <span class="pay-pill">${payIcon} ${escapeHtml(payLabel)}</span>
+                                <span class="status-pill ${isDone ? 'done' : ''}">${order.status}</span>
+                            </div>
+                        </div>
+                        <div style="font-size:13px; color:#555; margin-bottom:6px;">
+                            📍 <strong>ที่อยู่จัดส่ง:</strong> ${addressText}
+                        </div>
+                        <div style="margin-top:8px;">${itemsHtml}</div>
+                        <div style="margin-top:8px; font-size:16px; font-weight:bold; color:#e94e73;">
+                            รวม ${order.totalQty} แก้ว | ยอดสุทธิ ${order.grandTotal} บาท (${escapeHtml(payLabel)})
+                        </div>
+                        <div class="ticket-actions">
+                            ${!isDone ? `
+                                <button type="button" class="small-btn" style="background:#16a34a; color:white;" onclick="markOrderDone('${order.orderId}')">
+                                    ✅ ทำเสร็จแล้ว
+                                </button>
+                            ` : ''}
+                            <button type="button" class="small-btn secondary-btn" onclick='copyText(${JSON.stringify(formatOrderText(order))})'>
+                                📋 คัดลอกบิล
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function markOrderDone(orderId) {
+            orders = orders.map(o => o.orderId === orderId ? { ...o, status: 'เสร็จแล้ว' } : o);
+            saveOrders();
+            renderMerchantOrders(false);
+        }
+
+        function clearAllOrders() {
+            if (!confirm('ต้องการล้างประวัติคำสั่งซื้อทั้งหมดใช่หรือไม่ครับ?')) return;
+            orders = [];
+            saveOrders();
+            document.getElementById('merchantAlert').style.display = 'none';
+            renderMerchantOrders(false);
+        }
+
+        function switchView(view) {
+            const customerView = document.getElementById('customerView');
+            const merchantView = document.getElementById('merchantView');
+            const btnCustomer = document.getElementById('btnCustomerView');
+            const btnMerchant = document.getElementById('btnMerchantView');
+
+            if (view === 'merchant') {
+                if (!isMerchantLoggedIn) {
+                    pendingViewAfterLogin = 'merchant';
+                    openAuthModal('merchant');
+                    return;
+                }
+                customerView.style.display = 'none';
+                merchantView.style.display = 'block';
+                btnCustomer.classList.remove('active');
+                btnMerchant.classList.add('active');
+                renderMerchantOrders(false);
+            } else {
+                merchantView.style.display = 'none';
+                customerView.style.display = 'block';
+                btnMerchant.classList.remove('active');
+                btnCustomer.classList.add('active');
+                document.getElementById('merchantAlert').style.display = 'none';
+            }
+        }
+
+        function copyText(text) {
+            navigator.clipboard.writeText(text).then(() => {
+                alert('คัดลอกข้อความสรุปคำสั่งซื้อเรียบร้อยแล้วครับ');
+            }).catch(() => {
+                alert('ไม่สามารถคัดลอกอัตโนมัติได้ กรุณาเลือกข้อความด้วยตนเอง');
+            });
+        }
+
+        function escapeHtml(str) {
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
+        if (channel) {
+            channel.onmessage = (event) => {
+                if (event.data && event.data.type === 'NEW_ORDER') {
+                    orders = loadOrders();
+                    renderMerchantOrders(true);
+                }
+            };
+        }
+
+        // คำนวณยอดเริ่มต้นและแสดงผล
+        syncRoleUI();
+        calculate();
+        updatePaymentHint();
+        renderCart();
+        renderMerchantOrders(false);
+    </script>
+
+</body>
+</html>
