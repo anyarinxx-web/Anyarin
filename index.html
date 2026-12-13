@@ -117,7 +117,8 @@
       color: var(--text);
     }
 
-    .field-group input {
+    .field-group input,
+    .field-group select {
       width: 100%;
       padding: 8px 12px;
       font-size: 0.9rem;
@@ -129,7 +130,8 @@
       transition: border-color 0.15s ease;
     }
 
-    .field-group input:focus {
+    .field-group input:focus,
+    .field-group select:focus {
       border-color: var(--primary);
     }
 
@@ -163,6 +165,104 @@
 
       .form-submit-wrap button {
         width: 100%;
+      }
+    }
+
+    /* [เพิ่มใหม่] สไตล์สำหรับฟอร์มแก้ไขและปุ่มในแต่ละแถว */
+    .edit-card {
+      display: none;
+      background-color: var(--card);
+      border: 1px solid var(--primary);
+      border-radius: 12px;
+      box-shadow: 0 2px 6px rgba(37, 99, 235, 0.08);
+      padding: 14px 16px;
+      margin-bottom: 16px;
+    }
+
+    .edit-card.is-visible {
+      display: block;
+    }
+
+    .edit-title {
+      font-size: 0.95rem;
+      font-weight: 700;
+      margin-bottom: 10px;
+      color: var(--primary);
+    }
+
+    .edit-form {
+      display: grid;
+      grid-template-columns: 1fr 1fr 160px auto;
+      gap: 12px;
+      align-items: start;
+    }
+
+    .edit-actions-wrap {
+      display: flex;
+      gap: 8px;
+      padding-top: 24px;
+    }
+
+    .btn-secondary {
+      border-color: var(--border);
+      background-color: #ffffff;
+      color: var(--text);
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      background-color: #f8fafc;
+    }
+
+    .row-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+    }
+
+    .btn-sm {
+      padding: 4px 8px;
+      font-size: 0.75rem;
+      border-radius: 6px;
+      font-weight: 600;
+    }
+
+    .btn-edit {
+      border-color: #cbd5e1;
+      background-color: #f8fafc;
+      color: #1e293b;
+    }
+
+    .btn-edit:hover:not(:disabled) {
+      background-color: #e2e8f0;
+    }
+
+    .btn-status {
+      border-color: #a7f3d0;
+      background-color: #ecfdf5;
+      color: #065f46;
+    }
+
+    .btn-status:hover:not(:disabled) {
+      background-color: #d1fae5;
+    }
+
+    .btn-delete {
+      border-color: #fecaca;
+      background-color: #fef2f2;
+      color: #991b1b;
+    }
+
+    .btn-delete:hover:not(:disabled) {
+      background-color: #fee2e2;
+    }
+
+    @media (max-width: 768px) {
+      .edit-form {
+        grid-template-columns: 1fr;
+      }
+
+      .edit-actions-wrap {
+        padding-top: 0;
       }
     }
 
@@ -218,7 +318,7 @@
     }
 
     th, td {
-      padding: 10px 10px;
+      padding: 10px 8px;
       border-bottom: 1px solid var(--border);
       text-align: left;
       vertical-align: top;
@@ -230,17 +330,18 @@
       background-color: #f8fafc;
       color: var(--muted);
       font-weight: 600;
-      font-size: 0.8rem;
+      font-size: 0.78rem;
       text-transform: uppercase;
       letter-spacing: 0.02em;
     }
 
-    /* สัดส่วนคอลัมน์ให้พอดีกับหน้าจอ iPad (768px - 1024px) โดยไม่ล้น */
-    th:nth-child(1), td:nth-child(1) { width: 9%; }
-    th:nth-child(2), td:nth-child(2) { width: 25%; }
-    th:nth-child(3), td:nth-child(3) { width: 22%; }
-    th:nth-child(4), td:nth-child(4) { width: 16%; }
-    th:nth-child(5), td:nth-child(5) { width: 28%; }
+    /* [ปรับสัดส่วน] รวมคอลัมน์จัดการ (actions) ให้พอดีจอ iPad โดยไม่ล้น */
+    th:nth-child(1), td:nth-child(1) { width: 7%; }
+    th:nth-child(2), td:nth-child(2) { width: 20%; }
+    th:nth-child(3), td:nth-child(3) { width: 18%; }
+    th:nth-child(4), td:nth-child(4) { width: 13%; }
+    th:nth-child(5), td:nth-child(5) { width: 20%; }
+    th:nth-child(6), td:nth-child(6) { width: 22%; }
 
     tbody tr:last-child td {
       border-bottom: none;
@@ -316,6 +417,39 @@
       </form>
     </div>
 
+    <!-- [เพิ่มใหม่] ฟอร์มแก้ไขรายการ (ซ่อนอยู่จนกว่าจะกดปุ่มแก้ไข) -->
+    <div id="editCard" class="edit-card" aria-hidden="true">
+      <div id="editTitle" class="edit-title">แก้ไขรายการ</div>
+      <form id="editForm" class="edit-form" novalidate>
+        <input id="editIdInput" type="hidden" />
+
+        <div class="field-group">
+          <label for="editItemInput">ของที่ยืม (item)</label>
+          <input id="editItemInput" name="item" type="text" autocomplete="off" />
+          <span id="editItemError" class="field-error" role="alert"></span>
+        </div>
+
+        <div class="field-group">
+          <label for="editBorrowerInput">ผู้ยืม (borrower)</label>
+          <input id="editBorrowerInput" name="borrower" type="text" autocomplete="off" />
+          <span id="editBorrowerError" class="field-error" role="alert"></span>
+        </div>
+
+        <div class="field-group">
+          <label for="editStatusSelect">สถานะ (status)</label>
+          <select id="editStatusSelect" name="status">
+            <option value="ยืมอยู่">ยืมอยู่</option>
+            <option value="คืนแล้ว">คืนแล้ว</option>
+          </select>
+        </div>
+
+        <div class="edit-actions-wrap">
+          <button id="saveEditBtn" type="submit">บันทึกการแก้ไข</button>
+          <button id="cancelEditBtn" type="button" class="btn-secondary">ยกเลิก</button>
+        </div>
+      </form>
+    </div>
+
     <div id="errorPanel" class="error-panel" role="alert" aria-live="assertive">
       <div class="error-title">เกิดข้อผิดพลาดในการโหลดข้อมูล</div>
       <div id="errorDetail" class="error-detail"></div>
@@ -331,11 +465,12 @@
               <th>borrower</th>
               <th>status</th>
               <th>created_at</th>
+              <th>จัดการ</th>
             </tr>
           </thead>
           <tbody id="borrowTbody">
             <tr>
-              <td colspan="5" class="empty-row">กำลังดึงข้อมูลจากฐานข้อมูล...</td>
+              <td colspan="6" class="empty-row">กำลังดึงข้อมูลจากฐานข้อมูล...</td>
             </tr>
           </tbody>
         </table>
@@ -347,6 +482,8 @@
     const SUPABASE_REST_URL = "https://sjaucobgjrkqerxwrdxw.supabase.co/rest/v1/";
     const SUPABASE_API_KEY = "sb_publishable_rb48KF125Tc9yu9RQytv5g_SN2svsmZ";
     const TABLE_NAME = "borrow";
+    const STATUS_COLUMN = "status";
+    const NEXT_STATUS_VALUE = "คืนแล้ว";
 
     const tbodyEl = document.getElementById("borrowTbody");
     const errorPanelEl = document.getElementById("errorPanel");
@@ -361,6 +498,34 @@
     const itemErrorEl = document.getElementById("itemError");
     const borrowerErrorEl = document.getElementById("borrowerError");
     const submitBtnEl = document.getElementById("submitBtn");
+
+    // [เพิ่มใหม่] อ้างอิง element ของฟอร์มแก้ไขรายการ
+    const editCardEl = document.getElementById("editCard");
+    const editTitleEl = document.getElementById("editTitle");
+    const editFormEl = document.getElementById("editForm");
+    const editIdInputEl = document.getElementById("editIdInput");
+    const editItemInputEl = document.getElementById("editItemInput");
+    const editBorrowerInputEl = document.getElementById("editBorrowerInput");
+    const editStatusSelectEl = document.getElementById("editStatusSelect");
+    const editItemErrorEl = document.getElementById("editItemError");
+    const editBorrowerErrorEl = document.getElementById("editBorrowerError");
+    const saveEditBtnEl = document.getElementById("saveEditBtn");
+    const cancelEditBtnEl = document.getElementById("cancelEditBtn");
+
+    function getRestEndpoint(query = "") {
+      const baseUrl = SUPABASE_REST_URL.endsWith("/")
+        ? SUPABASE_REST_URL
+        : `${SUPABASE_REST_URL}/`;
+      return `${baseUrl}${TABLE_NAME}${query}`;
+    }
+
+    function getSupabaseHeaders(extra = {}) {
+      return {
+        "apikey": SUPABASE_API_KEY,
+        "Authorization": `Bearer ${SUPABASE_API_KEY}`,
+        ...extra
+      };
+    }
 
     function showError(message) {
       errorDetailEl.textContent = message;
@@ -407,6 +572,70 @@
       return isValid ? { item: itemVal, borrower: borrowerVal } : null;
     }
 
+    // [เพิ่มใหม่] ตรวจสอบฟอร์มแก้ไข
+    function validateEditForm() {
+      const itemVal = editItemInputEl.value.trim();
+      const borrowerVal = editBorrowerInputEl.value.trim();
+      let isValid = true;
+
+      if (!itemVal) {
+        setFieldError(editItemInputEl, editItemErrorEl, "กรุณากรอกของที่ยืม");
+        isValid = false;
+      } else {
+        setFieldError(editItemInputEl, editItemErrorEl, "");
+      }
+
+      if (!borrowerVal) {
+        setFieldError(editBorrowerInputEl, editBorrowerErrorEl, "กรุณากรอกชื่อผู้ยืม");
+        isValid = false;
+      } else {
+        setFieldError(editBorrowerInputEl, editBorrowerErrorEl, "");
+      }
+
+      return isValid
+        ? {
+            id: editIdInputEl.value,
+            item: itemVal,
+            borrower: borrowerVal,
+            status: editStatusSelectEl.value
+          }
+        : null;
+    }
+
+    function openEditForm(row) {
+      clearError();
+      editIdInputEl.value = row.id ?? "";
+      editTitleEl.textContent = `แก้ไขรายการ #${row.id ?? ""}`;
+      editItemInputEl.value = row.item ?? "";
+      editBorrowerInputEl.value = row.borrower ?? "";
+
+      const currentStatus = row[STATUS_COLUMN] ?? "ยืมอยู่";
+      const hasOption = Array.from(editStatusSelectEl.options).some(opt => opt.value === currentStatus);
+      if (!hasOption && currentStatus) {
+        const opt = document.createElement("option");
+        opt.value = currentStatus;
+        opt.textContent = currentStatus;
+        editStatusSelectEl.appendChild(opt);
+      }
+      editStatusSelectEl.value = currentStatus;
+
+      setFieldError(editItemInputEl, editItemErrorEl, "");
+      setFieldError(editBorrowerInputEl, editBorrowerErrorEl, "");
+      editCardEl.classList.add("is-visible");
+      editCardEl.setAttribute("aria-hidden", "false");
+      editItemInputEl.focus();
+      editCardEl.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
+
+    function closeEditForm() {
+      editCardEl.classList.remove("is-visible");
+      editCardEl.setAttribute("aria-hidden", "true");
+      editFormEl.reset();
+      editIdInputEl.value = "";
+      setFieldError(editItemInputEl, editItemErrorEl, "");
+      setFieldError(editBorrowerInputEl, editBorrowerErrorEl, "");
+    }
+
     function formatDateTime(value) {
       if (!value) return "-";
       const date = new Date(value);
@@ -443,6 +672,39 @@
       return td;
     }
 
+    // [เพิ่มใหม่] สร้างคอลัมน์ปุ่มแก้ไข / เปลี่ยนสถานะ / ลบ ในแต่ละแถว
+    function createActionsCell(row) {
+      const td = document.createElement("td");
+      const wrap = document.createElement("div");
+      wrap.className = "row-actions";
+
+      const editBtn = document.createElement("button");
+      editBtn.type = "button";
+      editBtn.className = "btn-sm btn-edit";
+      editBtn.textContent = "แก้ไข";
+      editBtn.addEventListener("click", () => openEditForm(row));
+
+      const currentStatus = row[STATUS_COLUMN] ?? "";
+      const targetStatus = String(currentStatus).trim() === NEXT_STATUS_VALUE ? "ยืมอยู่" : NEXT_STATUS_VALUE;
+      const statusBtn = document.createElement("button");
+      statusBtn.type = "button";
+      statusBtn.className = "btn-sm btn-status";
+      statusBtn.textContent = targetStatus;
+      statusBtn.addEventListener("click", () => handleStatusChange(row, targetStatus, statusBtn));
+
+      const deleteBtn = document.createElement("button");
+      deleteBtn.type = "button";
+      deleteBtn.className = "btn-sm btn-delete";
+      deleteBtn.textContent = "ลบ";
+      deleteBtn.addEventListener("click", () => handleDeleteRow(row, deleteBtn));
+
+      wrap.appendChild(editBtn);
+      wrap.appendChild(statusBtn);
+      wrap.appendChild(deleteBtn);
+      td.appendChild(wrap);
+      return td;
+    }
+
     function sortRowsByBorrower(rows) {
       if (!Array.isArray(rows)) return [];
       return [...rows].sort((a, b) => {
@@ -465,7 +727,7 @@
       if (sortedRows.length === 0) {
         const tr = document.createElement("tr");
         const td = document.createElement("td");
-        td.colSpan = 5;
+        td.colSpan = 6;
         td.className = "empty-row";
         td.textContent = "ไม่พบข้อมูลในตาราง borrow";
         tr.appendChild(td);
@@ -480,8 +742,9 @@
         tr.appendChild(createCell(row.id));
         tr.appendChild(createCell(row.item));
         tr.appendChild(createCell(row.borrower));
-        tr.appendChild(createStatusCell(row.status));
+        tr.appendChild(createStatusCell(row[STATUS_COLUMN]));
         tr.appendChild(createCell(formatDateTime(row.created_at)));
+        tr.appendChild(createActionsCell(row));
         fragment.appendChild(tr);
       }
 
@@ -489,46 +752,42 @@
       countLabelEl.textContent = `ทั้งหมด ${sortedRows.length} รายการ`;
     }
 
+    async function parseSupabaseResponse(response) {
+      const rawText = await response.text();
+      let parsed = null;
+      if (rawText) {
+        try {
+          parsed = JSON.parse(rawText);
+        } catch (_) {
+          parsed = rawText;
+        }
+      }
+      if (!response.ok) {
+        const detail = typeof parsed === "object" && parsed !== null
+          ? JSON.stringify(parsed, null, 2)
+          : (parsed || response.statusText);
+        throw new Error(`HTTP ${response.status} ${response.statusText}\n${detail}`);
+      }
+      return parsed;
+    }
+
     async function loadBorrowList() {
       clearError();
       refreshBtnEl.disabled = true;
       countLabelEl.textContent = "กำลังโหลด...";
 
-      const baseUrl = SUPABASE_REST_URL.endsWith("/")
-        ? SUPABASE_REST_URL
-        : `${SUPABASE_REST_URL}/`;
-      const endpoint = `${baseUrl}${TABLE_NAME}?select=id,item,borrower,status,created_at&order=borrower.asc.nullslast,id.desc`;
+      const endpoint = getRestEndpoint("?select=id,item,borrower,status,created_at&order=borrower.asc.nullslast,id.desc");
 
       try {
         const response = await fetch(endpoint, {
           method: "GET",
-          headers: {
-            "apikey": SUPABASE_API_KEY,
-            "Authorization": `Bearer ${SUPABASE_API_KEY}`,
-            "Accept": "application/json"
-          }
+          headers: getSupabaseHeaders({ "Accept": "application/json" })
         });
 
-        const rawText = await response.text();
-        let parsed = null;
-        if (rawText) {
-          try {
-            parsed = JSON.parse(rawText);
-          } catch (_) {
-            parsed = rawText;
-          }
-        }
-
-        if (!response.ok) {
-          const detail = typeof parsed === "object" && parsed !== null
-            ? JSON.stringify(parsed, null, 2)
-            : (parsed || response.statusText);
-          throw new Error(`HTTP ${response.status} ${response.statusText}\n${detail}`);
-        }
-
+        const parsed = await parseSupabaseResponse(response);
         renderRows(parsed);
       } catch (err) {
-        tbodyEl.innerHTML = `<tr><td colspan="5" class="empty-row">ไม่สามารถแสดงข้อมูลได้</td></tr>`;
+        tbodyEl.innerHTML = `<tr><td colspan="6" class="empty-row">ไม่สามารถแสดงข้อมูลได้</td></tr>`;
         countLabelEl.textContent = "โหลดล้มเหลว";
         showError(err instanceof Error ? err.message : String(err));
       } finally {
@@ -547,20 +806,15 @@
       submitBtnEl.disabled = true;
       submitBtnEl.textContent = "กำลังบันทึก...";
 
-      const baseUrl = SUPABASE_REST_URL.endsWith("/")
-        ? SUPABASE_REST_URL
-        : `${SUPABASE_REST_URL}/`;
-      const endpoint = `${baseUrl}${TABLE_NAME}`;
+      const endpoint = getRestEndpoint();
 
       try {
         const response = await fetch(endpoint, {
           method: "POST",
-          headers: {
-            "apikey": SUPABASE_API_KEY,
-            "Authorization": `Bearer ${SUPABASE_API_KEY}`,
+          headers: getSupabaseHeaders({
             "Content-Type": "application/json",
             "Prefer": "return=representation"
-          },
+          }),
           body: JSON.stringify({
             item: validData.item,
             borrower: validData.borrower,
@@ -569,32 +823,117 @@
           })
         });
 
-        const rawText = await response.text();
-        let parsed = null;
-        if (rawText) {
-          try {
-            parsed = JSON.parse(rawText);
-          } catch (_) {
-            parsed = rawText;
-          }
-        }
-
-        if (!response.ok) {
-          const detail = typeof parsed === "object" && parsed !== null
-            ? JSON.stringify(parsed, null, 2)
-            : (parsed || response.statusText);
-          throw new Error(`บันทึกข้อมูลไม่สำเร็จ (HTTP ${response.status} ${response.statusText})\n${detail}`);
-        }
+        await parseSupabaseResponse(response);
 
         borrowFormEl.reset();
         setFieldError(itemInputEl, itemErrorEl, "");
         setFieldError(borrowerInputEl, borrowerErrorEl, "");
         await loadBorrowList();
       } catch (err) {
-        showError(err instanceof Error ? err.message : String(err));
+        showError(`บันทึกข้อมูลไม่สำเร็จ\n${err instanceof Error ? err.message : String(err)}`);
       } finally {
         submitBtnEl.disabled = false;
         submitBtnEl.textContent = "บันทึก";
+      }
+    }
+
+    // [เพิ่มใหม่] บันทึกการแก้ไขแถวด้วย PATCH
+    async function handleEditSubmit(event) {
+      event.preventDefault();
+      clearError();
+
+      const validData = validateEditForm();
+      if (!validData) return;
+
+      saveEditBtnEl.disabled = true;
+      cancelEditBtnEl.disabled = true;
+      saveEditBtnEl.textContent = "กำลังบันทึก...";
+
+      const encodedId = encodeURIComponent(validData.id);
+      const endpoint = getRestEndpoint(`?id=eq.${encodedId}`);
+
+      try {
+        const response = await fetch(endpoint, {
+          method: "PATCH",
+          headers: getSupabaseHeaders({
+            "Content-Type": "application/json",
+            "Prefer": "return=representation"
+          }),
+          body: JSON.stringify({
+            item: validData.item,
+            borrower: validData.borrower,
+            [STATUS_COLUMN]: validData.status
+          })
+        });
+
+        await parseSupabaseResponse(response);
+
+        closeEditForm();
+        await loadBorrowList();
+      } catch (err) {
+        showError(`แก้ไขข้อมูลไม่สำเร็จ\n${err instanceof Error ? err.message : String(err)}`);
+      } finally {
+        saveEditBtnEl.disabled = false;
+        cancelEditBtnEl.disabled = false;
+        saveEditBtnEl.textContent = "บันทึกการแก้ไข";
+      }
+    }
+
+    // [เพิ่มใหม่] เปลี่ยนค่าคอลัมน์สถานะด้วย PATCH
+    async function handleStatusChange(row, newStatusValue, btnEl) {
+      clearError();
+      btnEl.disabled = true;
+
+      const encodedId = encodeURIComponent(row.id);
+      const endpoint = getRestEndpoint(`?id=eq.${encodedId}`);
+
+      try {
+        const response = await fetch(endpoint, {
+          method: "PATCH",
+          headers: getSupabaseHeaders({
+            "Content-Type": "application/json",
+            "Prefer": "return=representation"
+          }),
+          body: JSON.stringify({
+            [STATUS_COLUMN]: newStatusValue
+          })
+        });
+
+        await parseSupabaseResponse(response);
+        await loadBorrowList();
+      } catch (err) {
+        showError(`เปลี่ยนสถานะไม่สำเร็จ\n${err instanceof Error ? err.message : String(err)}`);
+        btnEl.disabled = false;
+      }
+    }
+
+    // [เพิ่มใหม่] ถามยืนยันก่อนลบแถวด้วย DELETE
+    async function handleDeleteRow(row, btnEl) {
+      clearError();
+      const itemLabel = row.item ? `"${row.item}"` : `ID ${row.id}`;
+      const confirmed = window.confirm(`ยืนยันการลบรายการ ${itemLabel} (ID: ${row.id}) หรือไม่?`);
+      if (!confirmed) return;
+
+      btnEl.disabled = true;
+      const encodedId = encodeURIComponent(row.id);
+      const endpoint = getRestEndpoint(`?id=eq.${encodedId}`);
+
+      try {
+        const response = await fetch(endpoint, {
+          method: "DELETE",
+          headers: getSupabaseHeaders({
+            "Prefer": "return=representation"
+          })
+        });
+
+        await parseSupabaseResponse(response);
+        if (String(editIdInputEl.value) === String(row.id)) {
+          closeEditForm();
+        }
+        await loadBorrowList();
+      } catch (err) {
+        showError(`ลบข้อมูลไม่สำเร็จ\n${err instanceof Error ? err.message : String(err)}`);
+        btnEl.disabled = false;
       }
     }
 
@@ -610,6 +949,20 @@
       }
     });
 
+    editItemInputEl.addEventListener("input", () => {
+      if (editItemInputEl.value.trim()) {
+        setFieldError(editItemInputEl, editItemErrorEl, "");
+      }
+    });
+
+    editBorrowerInputEl.addEventListener("input", () => {
+      if (editBorrowerInputEl.value.trim()) {
+        setFieldError(editBorrowerInputEl, editBorrowerErrorEl, "");
+      }
+    });
+
+    cancelEditBtnEl.addEventListener("click", closeEditForm);
+    editFormEl.addEventListener("submit", handleEditSubmit);
     borrowFormEl.addEventListener("submit", handleBorrowSubmit);
     refreshBtnEl.addEventListener("click", loadBorrowList);
     document.addEventListener("DOMContentLoaded", loadBorrowList);
