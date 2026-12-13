@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Borrow Management</title>
+
+<style>
+:root {
+    --bg: #f4f6fb;
+    --primary: #3977e8;
+    --border: #e2e8f0;
+    --text: #263238;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+html {
+    width: 100%;
+    overflow-x: hidden;
+}
+
+body {
+    margin: 0;
+    padding: 20px;
+    width: 100%;
+    max-width: 100%;
+    font-family: Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    overflow-x: hidden;
+}
+
+.container {
+    width: 100%;
+    max-width: 1100px;
+    margin: auto;
+}
+
+.header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+h1 {
+    font-size: 25px;
+    margin: 0;
+}
+
+h2 {
+    font-size: 21px;
+}
+
+button {
+    border: none;
+    min-height: 44px;
+    padding: 12px 20px;
+    border-radius: 8px;
+    background: var(--primary);
+    color: white;
+    font-size: 14px;
+    cursor: pointer;
+    touch-action: manipulation;
+}
+
+button:disabled {
+    opacity: 0.6;
+    cursor: wait;
+}
+
+input {
+    min-height: 44px;
+    max-width: 100%;
+}
+
+.error-box {
+    display: none;
+    background: #ffe5e5;
+    color: #b42318;
+    border: 1px solid #ffb4b4;
+    padding: 15px;
+    border-radius: 8px;
+    margin-bottom: 15px;
+    overflow-wrap: anywhere;
+}
+
+.success-box {
+    background: #e3f8e8;
+    color: #18743a;
+    padding: 12px;
+    border-radius: 8px;
+    margin-bottom: 15px;
+}
+
+.card {
+    width: 100%;
+    min-width: 0;
+    background: white;
+    padding: 18px;
+    border-radius: 12px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+    margin-bottom: 20px;
+}
+
+.info {
+    margin-bottom: 15px;
+    color: #666;
+    font-size: 14px;
+}
+
+/* TABLE */
+
+.table-wrapper {
+    width: 100%;
+    max-width: 100%;
+    overflow: hidden;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    table-layout: fixed;
+}
+
+th, td {
+    padding: 13px 12px;
+    text-align: left;
+    border-bottom: 1px solid #eee;
+    font-size: 14px;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+}
+
+th {
+    background: #f1f5ff;
+    color: #34558b;
+    white-space: normal;
+}
+
+.status {
+    display: inline-block;
+    padding: 5px 10px;
+    border-radius: 20px;
+    background: #e7f0ff;
+    color: #245fc8;
+    font-size: 12px;
+}
+
+.empty {
+    text-align: center;
+    padding: 30px;
+    color: #888;
+}
+
+th:nth-child(1),
+td:nth-child(1) {
+    width: 9%;
+}
+
+th:nth-child(2),
+td:nth-child(2) {
+    width: 22%;
+}
+
+th:nth-child(3),
+td:nth-child(3) {
+    width: 22%;
+}
+
+th:nth-child(4),
+td:nth-child(4) {
+    width: 17%;
+}
+
+th:nth-child(5),
+td:nth-child(5) {
+    width: 30%;
+}
+
+/* FORM */
+
+.form-group {
+    margin-bottom: 16px;
+    min-width: 0;
+}
+
+.form-group label {
+    display: block;
+    margin-bottom: 7px;
+    font-size: 14px;
+    font-weight: bold;
+}
+
+.form-group input,
+.form-group select {
+    width: 100%;
+    min-height: 44px;
+    padding: 12px;
+    border: 1px solid #d5dce8;
+    border-radius: 8px;
+    font-size: 16px;
+    outline: none;
+}
+
+.form-group input:focus,
+.form-group select:focus {
+    border-color: var(--primary);
+}
+
+.field-error {
+    display: block;
+    color: #d93025;
+    font-size: 13px;
+    margin-top: 5px;
+    min-height: 16px;
+}
+
+.save-btn {
+    width: 100%;
+    min-height: 48px;
+    background: var(--primary);
+    font-size: 16px;
+}
+
+.save-btn:hover {
+    background: #245fc8;
+}
+
+.form-success {
+    display: none;
+    background: #e3f8e8;
+    color: #18743a;
+    padding: 12px;
+    border-radius: 8px;
+    margin-bottom: 15px;
+}
+
+/* TABS */
+
+.tabs {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 18px;
+}
+
+.tab-btn {
+    flex: 1;
+    min-height: 48px;
+    background: #e3eaf7;
+    color: #34558b;
+    padding: 13px;
+    border-radius: 8px;
+    font-weight: bold;
+}
+
+.tab-btn.active {
+    background: var(--primary);
+    color: white;
+}
+
+.tab-content {
+    display: none;
+}
+
+.tab-content.active {
+    display: block;
+}
+
+/* SEARCH */
+
+.search-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 15px;
+}
+
+.search-info {
+    background: #eef5ff;
+    color: #245fc8;
+    padding: 12px;
+    border-radius: 8px;
+    margin-bottom: 15px;
+    font-size: 14px;
+}
+
+.search-result {
+    margin-bottom: 15px;
+    font-weight: bold;
+    color: #34558b;
+    overflow-wrap: anywhere;
+}
+
+.search-btn,
+.clear-btn {
+    width: 100%;
+    margin-top: 5px;
+}
+
+.clear-btn {
+    margin-top: 10px;
+    background: #64748b;
+}
+
+.no-result {
+    text-align: center;
+    padding: 30px;
+    color: #888;
+}
+
+/* =====================================
+   RESPONSIVE TABLE -> CARD
+   หน้าจอแคบกว่า 700px
+===================================== */
+
+@media (max-width: 700px) {
+
+    body {
+        padding: 12px;
+    }
+
+    h1 {
+        font-size: 21px;
+    }
+
+    h2 {
+        font-size: 19px;
+    }
+
+    .card {
+        padding: 14px;
+    }
+
+    .header {
+        align-items: center;
+    }
+
+    .header button {
+        min-width: 110px;
+    }
+
+    .search-grid {
+        grid-template-columns: 1fr;
+        gap: 5px;
+    }
+
+    /* ซ่อนหัวตาราง */
+
+    table,
+    tbody {
+        display: block;
+        width: 100%;
+    }
+
+    thead {
+        display: none;
+    }
+
+    /* แต่ละแถวกลายเป็นการ์ด */
+
+    tbody tr {
+        display: block;
+        width: 100%;
+        margin-bottom: 14px;
+        padding: 10px 12px;
+        background: #ffffff;
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        box-shadow: 0 2px 5px rgba(0,0,0,0.04);
+    }
+
+    tbody tr:last-child {
+        margin-bottom: 0;
+    }
+
+    tbody td {
+        display: grid;
+        grid-template-columns: minmax(90px, 35%) minmax(0, 1fr);
+        gap: 10px;
+        width: 100% !important;
+        padding: 10px 0;
+        border-bottom: 1px solid #eee;
+        font-size: 14px;
+        text-align: left;
+        overflow-wrap: anywhere;
+    }
+
+    tbody td:last-child {
+        border-bottom: none;
+    }
+
+    /* ชื่อหัวข้อแต่ละช่อง */
+
+    tbody td::before {
+        content: attr(data-label);
+        font-weight: bold;
+        color: #34558b;
+    }
+
+    /* แถวว่าง / ไม่พบข้อมูล */
+
+    tbody td.empty,
+    tbody td.no-result {
+        display: block;
+        width: 100% !important;
+        text-align: center;
+        padding: 25px 10px;
+        border: none;
+    }
+
+    tbody td.empty::before,
+    tbody td.no-result::before {
+        content: none;
+    }
+
+    .tabs {
+        gap: 6px;
+    }
+
+    .tab-btn {
+        padding: 10px 5px;
+        font-size: 13px;
+    }
+
+    .save-btn,
+    .search-btn,
+    .clear-btn {
+        min-height: 48px;
+    }
+}
+
+/* หน้าจอขนาดเล็กมาก */
+
+@media (max-width: 380px) {
+
+    body {
+        padding: 8px;
+    }
+
+    .card {
+        padding: 10px;
+    }
+
+    h1 {
+        font-size: 19px;
+    }
+
+    tbody td {
+        grid-template-columns: 85px minmax(0, 1fr);
+        font-size: 13px;
+    }
+
+    .tab-btn {
+        font-size: 12px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <!-- HEADER -->
+
+    <div class="header">
+
+        <h1>Borrow Management</h1>
+
+        <button id="refreshBtn" onclick="loadData()">
+            รีเฟรชข้อมูล
+        </button>
+
+    </div>
+
+    <!-- ERROR -->
+
+    <div id="errorBox" class="error-box"></div>
+
+    <!-- CONNECTION STATUS -->
+
+    <div id="successBox" class="success-box">
+        กำลังเชื่อมต่อฐานข้อมูล...
+    </div>
+
+    <!-- TABS -->
+
+    <div class="tabs">
+
+        <button
+            class="tab-btn active"
+            onclick="switchTab('borrowTab', this)">
+            รายการยืม
+        </button>
+
+        <button
+            class="tab-btn"
+            onclick="switchTab('searchTab', this)">
+            ค้นหารายการ
+        </button>
+
+    </div>
+
+    <!-- TAB 1 -->
+
+    <div id="borrowTab" class="tab-content active">
+
+        <div class="card">
+
+            <h2>เพิ่มรายการยืม</h2>
+
+            <div id="formSuccess" class="form-success"></div>
+
+            <form id="borrowForm">
+
+                <div class="form-group">
+
+                    <label for="item">ของที่ยืม (Item)</label>
+
+                    <input
+                        type="text"
+                        id="item"
+                        placeholder="กรอกชื่อสิ่งของที่ต้องการยืม"
+                    >
+
+                    <span id="itemError" class="field-error"></span>
+
+                </div>
+
+                <div class="form-group">
+
+                    <label for="borrower">ผู้ยืม (Borrower)</label>
+
+                    <input
+                        type="text"
+                        id="borrower"
+                        placeholder="กรอกชื่อผู้ยืม"
+                    >
+
+                    <span id="borrowerError" class="field-error"></span>
+
+                </div>
+
+                <button
+                    type="submit"
+                    id="saveBtn"
+                    class="save-btn">
+
+                    + บันทึกรายการยืม
+
+                </button>
+
+            </form>
+
+        </div>
+
+        <!-- BORROW TABLE -->
+
+        <div class="card">
+
+            <div class="info">
+                จำนวนรายการทั้งหมด:
+                <strong id="total">0</strong> รายการ
+            </div>
+
+            <div class="table-wrapper">
+
+                <table>
+
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Item</th>
+                            <th>Borrower</th>
+                            <th>Status</th>
+                            <th>Created At</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="borrowData">
+
+                        <tr>
+                            <td colspan="5" class="empty">
+                                กำลังโหลดข้อมูล...
+                            </td>
+                        </tr>
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- TAB 2 : SEARCH -->
+
+    <div id="searchTab" class="tab-content">
