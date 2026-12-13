@@ -536,6 +536,30 @@
             margin-bottom: 6px;
         }
 
+        .modal-tabs {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 6px;
+            margin: 14px 0 16px;
+        }
+
+        .modal-tab {
+            border: 1px solid #f2b7c5;
+            background: #fff5f7;
+            color: #c9385b;
+            padding: 8px 6px;
+            border-radius: 10px;
+            font-weight: bold;
+            cursor: pointer;
+            font-size: 12px;
+        }
+
+        .modal-tab.active {
+            background: #ff6b8a;
+            color: white;
+            border-color: #ff6b8a;
+        }
+
         .login-hint {
             background: #fff9fa;
             border: 1px dashed #f2b7c5;
@@ -543,7 +567,7 @@
             padding: 10px 12px;
             font-size: 12px;
             color: #77555f;
-            margin: 12px 0;
+            margin-bottom: 12px;
             line-height: 1.5;
         }
 
@@ -596,12 +620,12 @@
         </div>
 
         <div class="auth-bar" id="headerAuthBar">
-            <span class="role-tag" id="roleStatusTag">🛍️ โหมดลูกค้า</span>
-            <button type="button" class="auth-mini-btn" id="btnOpenAuthModal" onclick="openAuthModal()">
-                👤 บัญชีลูกค้า
+            <span class="role-tag" id="roleStatusTag">🛍️ โหมดลูกค้า (ยังไม่ได้เข้าสู่ระบบ)</span>
+            <button type="button" class="auth-mini-btn" id="btnOpenAuthModal" onclick="openAuthModal('merchant')">
+                🔐 เข้าสู่ระบบแม่ค้า / ลูกค้า
             </button>
             <button type="button" class="auth-mini-btn" id="btnLogoutCurrent" style="display:none;" onclick="logoutCurrentRole()">
-                ออกจากระบบลูกค้า
+                ออกจากระบบ
             </button>
         </div>
     </header>
@@ -625,7 +649,7 @@
                         <div id="customerSessionInfo" style="font-size:13px; color:#6b4c55;">
                             <strong>บัญชีลูกค้า:</strong> สั่งซื้อแบบทั่วไป (หรือเข้าสู่ระบบเพื่อบันทึกชื่อและที่อยู่)
                         </div>
-                        <button type="button" class="small-btn secondary-btn" onclick="openAuthModal()">
+                        <button type="button" class="small-btn secondary-btn" onclick="openAuthModal('customer')">
                             👤 เข้าสู่ระบบลูกค้า
                         </button>
                     </div>
@@ -792,13 +816,19 @@
                 <div class="merchant-header">
                     <div>
                         <h2 class="section-title" style="margin-bottom:4px;">👩‍🍳 รายการคำสั่งซื้อที่เด้งเข้าหน้าแม่ค้า</h2>
-                        <p style="color:#777; font-size:14px;">
-                            ออเดอร์ใหม่จะเด้งขึ้นมาที่นี่อัตโนมัติ (รองรับหลายแท็บในเบราว์เซอร์เดียวกัน)
+                        <p id="merchantLoggedInProfile" style="color:#777; font-size:14px;">
+                            เฉพาะบัญชีแม่ค้าที่เข้าสู่ระบบแล้ว • ออเดอร์ใหม่จะเด้งขึ้นมาที่นี่อัตโนมัติ
                         </p>
                     </div>
                     <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                        <button type="button" class="small-btn secondary-btn" onclick="openAuthModal('setupMerchant')">
+                            ⚙️ ตั้งชื่อ/รหัสผ่านแม่ค้า
+                        </button>
                         <button type="button" class="small-btn secondary-btn" onclick="clearAllOrders()">
                             ล้างประวัติออเดอร์
+                        </button>
+                        <button type="button" class="small-btn secondary-btn" onclick="logoutMerchant()">
+                            ออกจากระบบแม่ค้า
                         </button>
                     </div>
                 </div>
@@ -817,15 +847,64 @@
 
     </div>
 
-    <!-- ==================== Modal บัญชีลูกค้า ==================== -->
+    <!-- ==================== Modal เข้าสู่ระบบ (แยกแม่ค้า / ตั้งบัญชีแม่ค้า / ลูกค้า) ==================== -->
     <div id="authModal" class="modal-backdrop" role="dialog" aria-modal="true">
         <div class="modal-card">
-            <h3>🛍️ บัญชีลูกค้า Strawberry Yogurt</h3>
-            <p style="font-size:13px; color:#777;">บันทึกชื่อและที่อยู่สำหรับจัดส่งอัตโนมัติ</p>
+            <h3>🔐 เข้าสู่ระบบ Strawberry Yogurt</h3>
+            <p style="font-size:13px; color:#777;">เลือกบทบาทที่ต้องการเข้าสู่ระบบหรือตั้งค่าบัญชี</p>
 
-            <form id="customerLoginForm" onsubmit="handleCustomerLogin(event)">
+            <div class="modal-tabs">
+                <button type="button" id="tabMerchantLogin" class="modal-tab active" onclick="selectAuthTab('merchant')">
+                    👩‍🍳 เข้าสู่ระบบแม่ค้า
+                </button>
+                <button type="button" id="tabSetupMerchant" class="modal-tab" onclick="selectAuthTab('setupMerchant')">
+                    ✍️ ตั้งบัญชีแม่ค้า
+                </button>
+                <button type="button" id="tabCustomerLogin" class="modal-tab" onclick="selectAuthTab('customer')">
+                    🛍️ บัญชีลูกค้า
+                </button>
+            </div>
+
+            <!-- ฟอร์มเข้าสู่ระบบแม่ค้า -->
+            <form id="merchantLoginForm" onsubmit="handleMerchantLogin(event)">
+                <div id="merchantLoginStatusNote" class="login-hint">
+                    กรอกชื่อผู้ใช้และรหัสผ่านบัญชีแม่ค้าที่ตั้งไว้
+                </div>
+                <div class="form-group" style="margin-bottom:12px;">
+                    <label for="merchantUser">ชื่อผู้ใช้แม่ค้า</label>
+                    <input type="text" id="merchantUser" placeholder="กรอกชื่อผู้ใช้แม่ค้า" required>
+                </div>
+                <div class="form-group" style="margin-bottom:14px;">
+                    <label for="merchantPass">รหัสผ่านแม่ค้า</label>
+                    <input type="password" id="merchantPass" placeholder="กรอกรหัสผ่านแม่ค้า" required>
+                </div>
+                <button type="submit" class="btn order-btn" style="margin-top:0;">
+                    เข้าสู่ระบบหน้าจอแม่ค้า
+                </button>
+            </form>
+
+            <!-- ฟอร์มตั้งชื่อผู้ใช้และรหัสผ่านแม่ค้าเอง -->
+            <form id="merchantSetupForm" style="display:none;" onsubmit="handleMerchantSetup(event)">
                 <div class="login-hint">
-                    กรอกชื่อและที่อยู่ลูกค้าเพื่อเติมข้อมูลให้อัตโนมัติเวลาสั่งซื้อ
+                    ตั้งชื่อผู้ใช้และรหัสผ่านสำหรับบัญชีแม่ค้าของคุณเอง (บันทึกบนเครื่องนี้และเข้าสู่ระบบทันที)
+                </div>
+                <div class="form-group" style="margin-bottom:12px;">
+                    <label for="setupMerchantUser">ตั้งชื่อผู้ใช้แม่ค้า *</label>
+                    <input type="text" id="setupMerchantUser" placeholder="เช่น แม่ค้าสตรอว์เบอร์รี่ หรือ shop_owner" required>
+                </div>
+                <div class="form-group" style="margin-bottom:14px;">
+                    <label for="setupMerchantPass">ตั้งรหัสผ่านแม่ค้า *</label>
+                    <input type="password" id="setupMerchantPass" placeholder="ตั้งรหัสผ่านอย่างน้อย 4 ตัวอักษร" minlength="4" required>
+                </div>
+                <button type="submit" class="btn order-btn" style="margin-top:0;">
+                    บันทึกชื่อและรหัสผ่านแม่ค้า
+                </button>
+            </form>
+
+            <!-- ฟอร์มลูกค้า -->
+            <form id="customerLoginForm" style="display:none;" onsubmit="handleCustomerLogin(event)">
+                <div class="login-hint">
+                    เข้าสู่ระบบลูกค้าเพื่อกรอกชื่อและที่อยู่ให้อัตโนมัติเวลาสั่งซื้อ
                 </div>
                 <div class="form-group" style="margin-bottom:12px;">
                     <label for="loginCustomerName">ชื่อลูกค้า *</label>
@@ -836,7 +915,7 @@
                     <textarea id="loginCustomerAddress" rows="2" placeholder="บ้านเลขที่ ซอย ถนน..."></textarea>
                 </div>
                 <button type="submit" class="btn cart-btn" style="margin-top:0;">
-                    บันทึกบัญชีลูกค้า
+                    เข้าสู่ระบบบัญชีลูกค้า
                 </button>
             </form>
 
@@ -852,6 +931,8 @@
 
     <script>
         const STORAGE_KEY = 'strawberry_yogurt_orders_v1';
+        const MERCHANT_CREDENTIALS_KEY = 'strawberry_yogurt_merchant_creds_v1';
+        const MERCHANT_SESSION_KEY = 'strawberry_yogurt_merchant_auth_v1';
         const CUSTOMER_SESSION_KEY = 'strawberry_yogurt_customer_auth_v1';
         const PROMPTPAY_NUMBER = '0762794489';
 
@@ -862,7 +943,10 @@
         let quantity = 1;
         let cart = [];
         let orders = loadOrders();
+        let merchantCredentials = loadMerchantCredentials();
+        let isMerchantLoggedIn = loadMerchantSession();
         let currentCustomerAccount = loadCustomerSession();
+        let pendingViewAfterLogin = null;
 
         function loadOrders() {
             try {
@@ -875,6 +959,43 @@
 
         function saveOrders() {
             localStorage.setItem(STORAGE_KEY, JSON.stringify(orders));
+        }
+
+        function loadMerchantCredentials() {
+            try {
+                const raw = localStorage.getItem(MERCHANT_CREDENTIALS_KEY);
+                return raw ? JSON.parse(raw) : null;
+            } catch (e) {
+                return null;
+            }
+        }
+
+        function saveMerchantCredentials(creds) {
+            try {
+                if (creds) {
+                    localStorage.setItem(MERCHANT_CREDENTIALS_KEY, JSON.stringify(creds));
+                } else {
+                    localStorage.removeItem(MERCHANT_CREDENTIALS_KEY);
+                }
+            } catch (e) {}
+        }
+
+        function loadMerchantSession() {
+            try {
+                return sessionStorage.getItem(MERCHANT_SESSION_KEY) === 'true';
+            } catch (e) {
+                return false;
+            }
+        }
+
+        function saveMerchantSession(flag) {
+            try {
+                if (flag) {
+                    sessionStorage.setItem(MERCHANT_SESSION_KEY, 'true');
+                } else {
+                    sessionStorage.removeItem(MERCHANT_SESSION_KEY);
+                }
+            } catch (e) {}
         }
 
         function loadCustomerSession() {
@@ -900,10 +1021,39 @@
             const roleTag = document.getElementById('roleStatusTag');
             const btnLogout = document.getElementById('btnLogoutCurrent');
             const custInfo = document.getElementById('customerSessionInfo');
+            const merchantProfileEl = document.getElementById('merchantLoggedInProfile');
+            const merchantLoginNote = document.getElementById('merchantLoginStatusNote');
 
-            if (currentCustomerAccount) {
+            // แสดงชื่อผู้ใช้แม่ค้าเฉพาะตอนที่แม่ค้าล็อกอินเข้ามาเท่านั้น
+            if (isMerchantLoggedIn && merchantCredentials) {
+                roleTag.textContent = `👩‍🍳 แม่ค้า: ${merchantCredentials.username}`;
+                btnLogout.style.display = 'inline-block';
+                btnLogout.textContent = 'ออกจากระบบแม่ค้า';
+                if (merchantProfileEl) {
+                    merchantProfileEl.innerHTML = `เข้าสู่ระบบในชื่อผู้ใช้แม่ค้า: <strong>${escapeHtml(merchantCredentials.username)}</strong> • ออเดอร์ใหม่จะเด้งขึ้นมาที่นี่อัตโนมัติ`;
+                }
+            } else if (currentCustomerAccount) {
                 roleTag.textContent = `🛍️ ลูกค้า: ${currentCustomerAccount.name}`;
                 btnLogout.style.display = 'inline-block';
+                btnLogout.textContent = 'ออกจากระบบลูกค้า';
+                if (merchantProfileEl) {
+                    merchantProfileEl.textContent = 'เฉพาะบัญชีแม่ค้าที่เข้าสู่ระบบแล้ว • ออเดอร์ใหม่จะเด้งขึ้นมาที่นี่อัตโนมัติ';
+                }
+            } else {
+                roleTag.textContent = '🛍️ โหมดลูกค้า (ยังไม่ได้เข้าสู่ระบบ)';
+                btnLogout.style.display = 'none';
+                if (merchantProfileEl) {
+                    merchantProfileEl.textContent = 'เฉพาะบัญชีแม่ค้าที่เข้าสู่ระบบแล้ว • ออเดอร์ใหม่จะเด้งขึ้นมาที่นี่อัตโนมัติ';
+                }
+            }
+
+            if (merchantLoginNote) {
+                merchantLoginNote.innerHTML = merchantCredentials
+                    ? 'มีบัญชีแม่ค้าที่ตั้งไว้แล้ว กรอกชื่อผู้ใช้และรหัสผ่านเพื่อเข้าสู่ระบบ'
+                    : 'ยังไม่ได้ตั้งบัญชีแม่ค้า กรุณากดแท็บ "ตั้งบัญชีแม่ค้า" เพื่อสร้างชื่อผู้ใช้และรหัสผ่านเอง';
+            }
+
+            if (currentCustomerAccount) {
                 custInfo.innerHTML = `<strong>บัญชีลูกค้า:</strong> เข้าสู่ระบบในชื่อ <strong>${escapeHtml(currentCustomerAccount.name)}</strong> แล้ว`;
                 const nameInput = document.getElementById('customerName');
                 const addrInput = document.getElementById('customerAddress');
@@ -914,22 +1064,104 @@
                     addrInput.value = currentCustomerAccount.address;
                 }
             } else {
-                roleTag.textContent = '🛍️ โหมดลูกค้า';
-                btnLogout.style.display = 'none';
                 custInfo.innerHTML = `<strong>บัญชีลูกค้า:</strong> สั่งซื้อแบบทั่วไป (หรือเข้าสู่ระบบเพื่อบันทึกชื่อและที่อยู่)`;
             }
         }
 
-        function openAuthModal() {
-            if (currentCustomerAccount) {
-                document.getElementById('loginCustomerName').value = currentCustomerAccount.name || '';
-                document.getElementById('loginCustomerAddress').value = currentCustomerAccount.address || '';
+        function openAuthModal(defaultTab = 'merchant') {
+            let tabToShow = defaultTab;
+            if (defaultTab === 'merchant' && !merchantCredentials) {
+                tabToShow = 'setupMerchant';
             }
+            if (defaultTab === 'setupMerchant' && merchantCredentials) {
+                document.getElementById('setupMerchantUser').value = merchantCredentials.username || '';
+            }
+            selectAuthTab(tabToShow);
             document.getElementById('authModal').classList.add('show');
         }
 
         function closeAuthModal() {
             document.getElementById('authModal').classList.remove('show');
+            pendingViewAfterLogin = null;
+        }
+
+        function selectAuthTab(tab) {
+            const tabMerchant = document.getElementById('tabMerchantLogin');
+            const tabSetup = document.getElementById('tabSetupMerchant');
+            const tabCustomer = document.getElementById('tabCustomerLogin');
+
+            const formMerchant = document.getElementById('merchantLoginForm');
+            const formSetup = document.getElementById('merchantSetupForm');
+            const formCustomer = document.getElementById('customerLoginForm');
+
+            tabMerchant.classList.remove('active');
+            tabSetup.classList.remove('active');
+            tabCustomer.classList.remove('active');
+
+            formMerchant.style.display = 'none';
+            formSetup.style.display = 'none';
+            formCustomer.style.display = 'none';
+
+            if (tab === 'customer') {
+                tabCustomer.classList.add('active');
+                formCustomer.style.display = 'block';
+            } else if (tab === 'setupMerchant') {
+                tabSetup.classList.add('active');
+                formSetup.style.display = 'block';
+            } else {
+                tabMerchant.classList.add('active');
+                formMerchant.style.display = 'block';
+            }
+        }
+
+        function handleMerchantSetup(event) {
+            event.preventDefault();
+            const username = document.getElementById('setupMerchantUser').value.trim();
+            const password = document.getElementById('setupMerchantPass').value.trim();
+
+            if (!username || password.length < 4) {
+                alert('กรุณากรอกชื่อผู้ใช้และรหัสผ่านอย่างน้อย 4 ตัวอักษรครับ');
+                return;
+            }
+
+            merchantCredentials = { username, password };
+            saveMerchantCredentials(merchantCredentials);
+
+            isMerchantLoggedIn = true;
+            saveMerchantSession(true);
+            syncRoleUI();
+
+            const targetView = pendingViewAfterLogin || 'merchant';
+            document.getElementById('authModal').classList.remove('show');
+            pendingViewAfterLogin = null;
+            document.getElementById('setupMerchantPass').value = '';
+            switchView(targetView);
+        }
+
+        function handleMerchantLogin(event) {
+            event.preventDefault();
+            const user = document.getElementById('merchantUser').value.trim();
+            const pass = document.getElementById('merchantPass').value.trim();
+
+            if (!merchantCredentials) {
+                alert('ยังไม่ได้ตั้งบัญชีแม่ค้า กรุณาตั้งชื่อผู้ใช้และรหัสผ่านในแท็บ "ตั้งบัญชีแม่ค้า" ก่อนครับ');
+                selectAuthTab('setupMerchant');
+                return;
+            }
+
+            if (user === merchantCredentials.username && pass === merchantCredentials.password) {
+                isMerchantLoggedIn = true;
+                saveMerchantSession(true);
+                syncRoleUI();
+                const targetView = pendingViewAfterLogin || 'merchant';
+                document.getElementById('authModal').classList.remove('show');
+                pendingViewAfterLogin = null;
+                document.getElementById('merchantUser').value = '';
+                document.getElementById('merchantPass').value = '';
+                switchView(targetView);
+            } else {
+                alert('ชื่อผู้ใช้หรือรหัสผ่านแม่ค้าไม่ถูกต้องครับ');
+            }
         }
 
         function handleCustomerLogin(event) {
@@ -948,13 +1180,25 @@
 
             syncRoleUI();
             document.getElementById('authModal').classList.remove('show');
+            pendingViewAfterLogin = null;
+            switchView('customer');
+        }
+
+        function logoutMerchant() {
+            isMerchantLoggedIn = false;
+            saveMerchantSession(false);
+            syncRoleUI();
             switchView('customer');
         }
 
         function logoutCurrentRole() {
-            currentCustomerAccount = null;
-            saveCustomerSession(null);
-            syncRoleUI();
+            if (isMerchantLoggedIn) {
+                logoutMerchant();
+            } else if (currentCustomerAccount) {
+                currentCustomerAccount = null;
+                saveCustomerSession(null);
+                syncRoleUI();
+            }
         }
 
         function changeQuantity(delta) {
@@ -1252,7 +1496,7 @@
             const pendingCount = orders.filter(o => o.status !== 'เสร็จแล้ว').length;
             badge.textContent = pendingCount;
 
-            if (triggerAlert) {
+            if (triggerAlert && isMerchantLoggedIn) {
                 alertBox.style.display = 'block';
             }
 
@@ -1339,6 +1583,11 @@
             const btnMerchant = document.getElementById('btnMerchantView');
 
             if (view === 'merchant') {
+                if (!isMerchantLoggedIn) {
+                    pendingViewAfterLogin = 'merchant';
+                    openAuthModal('merchant');
+                    return;
+                }
                 customerView.style.display = 'none';
                 merchantView.style.display = 'block';
                 btnCustomer.classList.remove('active');
