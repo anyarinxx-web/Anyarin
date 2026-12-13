@@ -1,4 +1,4 @@
- <!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="th">
 
 <head>
@@ -339,6 +339,17 @@
             overflow-wrap: anywhere;
         }
 
+        .payment-box {
+            margin-top: 12px;
+            padding: 12px;
+            border-radius: 10px;
+            background: #fff9fa;
+            border: 1px dashed #f2b7c5;
+            font-size: 13px;
+            color: #6b4c55;
+            line-height: 1.6;
+        }
+
         /* Merchant Dashboard */
         #merchantView {
             display: none;
@@ -398,6 +409,15 @@
         .status-pill.done {
             background: #dcfce7;
             color: #166534;
+        }
+
+        .pay-pill {
+            padding: 4px 10px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: bold;
+            background: #eef2ff;
+            color: #3730a3;
         }
 
         .ticket-actions {
@@ -491,6 +511,12 @@
                     <div class="form-group">
                         <label for="customerName">ชื่อลูกค้า *</label>
                         <input type="text" id="customerName" placeholder="กรอกชื่อของคุณ เช่น คุณมายด์">
+                    </div>
+
+                    <!-- ที่อยู่จัดส่ง -->
+                    <div class="form-group">
+                        <label for="customerAddress">ที่อยู่สำหรับจัดส่ง *</label>
+                        <textarea id="customerAddress" rows="2" placeholder="กรอกบ้านเลขที่ ซอย ถนน ตำบล/แขวง อำเภอ/เขต หรือจุดสังเกต..."></textarea>
                     </div>
 
                     <!-- ขนาด -->
@@ -594,9 +620,28 @@
                         </p>
                     </div>
 
+                    <!-- วิธีชำระเงิน: เงินสด / เงินโอน -->
+                    <div class="form-group" style="margin-top:16px; margin-bottom:12px;">
+                        <label>💵 วิธีชำระเงิน</label>
+                        <div class="options">
+                            <label class="option">
+                                <input type="radio" name="paymentMethod" value="เงินสด" checked onchange="updatePaymentHint()">
+                                <span>💵 เงินสด</span>
+                            </label>
+                            <label class="option">
+                                <input type="radio" name="paymentMethod" value="เงินโอน" onchange="updatePaymentHint()">
+                                <span>📲 เงินโอน</span>
+                            </label>
+                        </div>
+                        <div id="paymentHint" class="payment-box">
+                            💵 ชำระด้วย<strong>เงินสด</strong> เมื่อได้รับสินค้าครับ
+                        </div>
+                    </div>
+
                     <div class="summary">
                         <h3>💳 ยอดรวมทั้งหมดในตะกร้า</h3>
                         <p><strong>จำนวนแก้วรวม:</strong> <span id="cartTotalQty">0</span> แก้ว</p>
+                        <p><strong>วิธีชำระเงิน:</strong> <span id="summaryPayment">เงินสด</span></p>
                         <div class="total">
                             ยอดสุทธิ: <span id="cartGrandTotal">0</span> บาท
                         </div>
@@ -696,6 +741,27 @@
                 quantity,
                 totalPrice
             };
+        }
+
+        function getSelectedPaymentMethod() {
+            const payInput = document.querySelector('input[name="paymentMethod"]:checked');
+            return payInput ? payInput.value : 'เงินสด';
+        }
+
+        function updatePaymentHint() {
+            const method = getSelectedPaymentMethod();
+            const hint = document.getElementById('paymentHint');
+            const summaryPayment = document.getElementById('summaryPayment');
+
+            if (summaryPayment) {
+                summaryPayment.textContent = method;
+            }
+
+            if (method === 'เงินโอน') {
+                hint.innerHTML = '📲 ชำระด้วย<strong>เงินโอน</strong> สามารถโอนผ่านพร้อมเพย์/บัญชีธนาคาร และส่งสลิปให้แม่ค้าได้ครับ';
+            } else {
+                hint.innerHTML = '💵 ชำระด้วย<strong>เงินสด</strong> เมื่อได้รับสินค้าครับ';
+            }
         }
 
         // รวมยอดคิดเงินอัตโนมัติสำหรับแก้วที่กำลังเลือก
@@ -807,6 +873,14 @@
                 return;
             }
 
+            const customerAddress = document.getElementById('customerAddress').value.trim();
+            if (!customerAddress) {
+                alert('กรุณากรอกที่อยู่สำหรับจัดส่งก่อนสั่งซื้อครับ');
+                document.getElementById('customerAddress').focus();
+                return;
+            }
+
+            const paymentMethod = getSelectedPaymentMethod();
             let orderItems = [...cart];
 
             // หากยังไม่ได้กดเพิ่มลงตะกร้า แต่เลือกแก้วไว้อยู่ ให้รวมแก้วปัจจุบันเป็นออเดอร์ให้อัตโนมัติ
@@ -834,6 +908,8 @@
                 orderId: 'ORD-' + String(Date.now()).slice(-6),
                 createdAt: new Date().toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit', second: '2-digit' }),
                 customerName,
+                customerAddress,
+                paymentMethod,
                 items: orderItems,
                 totalQty,
                 grandTotal,
@@ -863,6 +939,8 @@
             const lines = [
                 `🍓 คำสั่งซื้อใหม่ #${order.orderId} (${order.createdAt})`,
                 `👤 ลูกค้า: ${order.customerName}`,
+                `📍 ที่อยู่: ${order.customerAddress || '-'}`,
+                `💳 ชำระเงิน: ${order.paymentMethod || 'เงินสด'}`,
                 `------------------------`
             ];
 
@@ -887,7 +965,8 @@
             successBox.style.color = '#24783b';
             successBox.innerHTML = `
                 <strong>✅ ส่งคำสั่งซื้อไปยังแม่ค้าเรียบร้อยแล้ว!</strong><br>
-                รหัสคำสั่งซื้อ: <strong>${order.orderId}</strong> | ยอดรวม: <strong>${order.grandTotal} บาท</strong><br>
+                รหัสคำสั่งซื้อ: <strong>${order.orderId}</strong> | ชำระโดย: <strong>${escapeHtml(order.paymentMethod)}</strong> | ยอดรวม: <strong>${order.grandTotal} บาท</strong><br>
+                <span style="font-size:13px;">📍 ที่อยู่: ${escapeHtml(order.customerAddress)}</span>
                 <div style="margin-top:10px; display:flex; gap:8px; flex-wrap:wrap;">
                     <button type="button" class="small-btn" style="background:#24783b; color:white;" onclick="switchView('merchant')">
                         👩‍🍳 ดูออเดอร์ที่เด้งไปหน้าแม่ค้า
@@ -926,6 +1005,10 @@
 
             container.innerHTML = orders.map((order, idx) => {
                 const isDone = order.status === 'เสร็จแล้ว';
+                const payLabel = order.paymentMethod || 'เงินสด';
+                const payIcon = payLabel === 'เงินโอน' ? '📲' : '💵';
+                const addressText = order.customerAddress ? escapeHtml(order.customerAddress) : '-';
+
                 const itemsHtml = order.items.map(item => {
                     const tops = item.toppings.length > 0 ? item.toppings.join(', ') : 'ไม่มีท็อปปิ้ง';
                     return `
@@ -943,11 +1026,17 @@
                             <div>
                                 <strong>#${order.orderId}</strong> • เวลา ${order.createdAt} • ลูกค้า: <strong>${escapeHtml(order.customerName)}</strong>
                             </div>
-                            <span class="status-pill ${isDone ? 'done' : ''}">${order.status}</span>
+                            <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
+                                <span class="pay-pill">${payIcon} ${escapeHtml(payLabel)}</span>
+                                <span class="status-pill ${isDone ? 'done' : ''}">${order.status}</span>
+                            </div>
+                        </div>
+                        <div style="font-size:13px; color:#555; margin-bottom:6px;">
+                            📍 <strong>ที่อยู่จัดส่ง:</strong> ${addressText}
                         </div>
                         <div style="margin-top:8px;">${itemsHtml}</div>
                         <div style="margin-top:8px; font-size:16px; font-weight:bold; color:#e94e73;">
-                            รวม ${order.totalQty} แก้ว | ยอดสุทธิ ${order.grandTotal} บาท
+                            รวม ${order.totalQty} แก้ว | ยอดสุทธิ ${order.grandTotal} บาท (${escapeHtml(payLabel)})
                         </div>
                         <div class="ticket-actions">
                             ${!isDone ? `
@@ -1026,6 +1115,7 @@
 
         // คำนวณยอดเริ่มต้นและแสดงผล
         calculate();
+        updatePaymentHint();
         renderCart();
         renderMerchantOrders(false);
     </script>
