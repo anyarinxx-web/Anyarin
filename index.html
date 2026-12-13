@@ -1,504 +1,1034 @@
  <!DOCTYPE html>
 <html lang="th">
+
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Strawberry Yogurt Shop</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Strawberry Yogurt Shop 🍓</title>
 
-<style>
-* {
-    box-sizing: border-box;
-    margin: 0;
-    padding: 0;
-}
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
 
-body {
-    font-family: Arial, sans-serif;
-    background: #fff5f7;
-    color: #633b45;
-}
+        body {
+            font-family: Arial, sans-serif;
+            background: #fff5f7;
+            color: #49343b;
+        }
 
-header {
-    background: #f5a8bb;
-    color: white;
-    text-align: center;
-    padding: 30px 15px;
-}
+        header {
+            background: #ff6b8a;
+            color: white;
+            padding: 22px;
+            text-align: center;
+        }
 
-header h1 {
-    font-size: 32px;
-    margin-bottom: 8px;
-}
+        header h1 {
+            font-size: 30px;
+            margin-bottom: 8px;
+        }
 
-header p {
-    font-size: 15px;
-}
+        header p {
+            font-size: 14px;
+            margin-bottom: 14px;
+        }
 
-.container {
-    max-width: 1000px;
-    margin: 25px auto;
-    padding: 15px;
-}
+        .mode-switch {
+            display: inline-flex;
+            gap: 8px;
+            background: rgba(255, 255, 255, 0.2);
+            padding: 6px;
+            border-radius: 999px;
+        }
 
-.card {
-    background: white;
-    padding: 22px;
-    border-radius: 18px;
-    margin-bottom: 22px;
-    box-shadow: 0 4px 12px rgba(180, 100, 120, 0.10);
-}
+        .mode-btn {
+            border: none;
+            background: transparent;
+            color: white;
+            padding: 8px 16px;
+            border-radius: 999px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: bold;
+            position: relative;
+        }
 
-h2 {
-    color: #d65c7b;
-    margin-bottom: 18px;
-}
+        .mode-btn.active {
+            background: white;
+            color: #e94e73;
+        }
 
-.product {
-    text-align: center;
-}
+        .badge {
+            background: #ff2e5c;
+            color: white;
+            font-size: 12px;
+            padding: 2px 7px;
+            border-radius: 999px;
+            margin-left: 6px;
+        }
 
-.product img {
-    width: 100%;
-    max-width: 280px;
-    height: 230px;
-    object-fit: cover;
-    border-radius: 15px;
-}
+        .container {
+            max-width: 1100px;
+            margin: auto;
+            padding: 20px;
+        }
 
-.price {
-    color: #e05279;
-    font-size: 23px;
-    font-weight: bold;
-    margin: 12px;
-}
+        .shop-layout {
+            display: grid;
+            grid-template-columns: 1.4fr 1fr;
+            gap: 22px;
+            align-items: start;
+        }
 
-label {
-    display: block;
-    margin: 12px 0 6px;
-}
+        .hero {
+            background: white;
+            border-radius: 18px;
+            padding: 25px;
+            text-align: center;
+            margin-bottom: 22px;
+            box-shadow: 0 3px 12px #00000010;
+        }
 
-input, textarea, select {
-    width: 100%;
-    padding: 12px;
-    border: 1px solid #edc5cf;
-    border-radius: 10px;
-    font-size: 15px;
-    background: #fffafb;
-}
+        .hero .emoji {
+            font-size: 75px;
+        }
 
-input[type="checkbox"] {
-    width: auto;
-    margin-right: 8px;
-}
+        .hero h2 {
+            color: #e94e73;
+            margin: 10px 0 6px;
+        }
 
-.topping {
-    display: inline-block;
-    background: #fff0f3;
-    padding: 10px 14px;
-    border-radius: 10px;
-    margin: 5px;
-}
+        .hero p {
+            color: #777;
+        }
 
-button {
-    border: none;
-    padding: 12px 18px;
-    border-radius: 10px;
-    cursor: pointer;
-    font-size: 15px;
-    font-weight: bold;
-}
+        .section-title {
+            color: #e94e73;
+            margin-bottom: 15px;
+            font-size: 21px;
+        }
 
-.add-btn {
-    background: #e87996;
-    color: white;
-    width: 100%;
-    margin-top: 18px;
-}
+        .card {
+            background: white;
+            padding: 22px;
+            border-radius: 16px;
+            box-shadow: 0 3px 12px #00000010;
+            margin-bottom: 20px;
+        }
 
-.add-btn:hover {
-    background: #d65c7b;
-}
+        .product-image {
+            text-align: center;
+            font-size: 70px;
+            padding: 10px;
+        }
 
-.cart-item {
-    border-bottom: 1px solid #f1dce2;
-    padding: 14px 0;
-}
+        .product-name {
+            font-size: 23px;
+            font-weight: bold;
+            color: #e94e73;
+            text-align: center;
+        }
 
-.cart-item:last-child {
-    border-bottom: none;
-}
+        .product-description {
+            text-align: center;
+            color: #888;
+            margin: 8px 0 14px;
+        }
 
-.cart-item button {
-    background: #f7dce4;
-    color: #a63e5d;
-    margin: 5px 3px;
-}
+        .price {
+            text-align: center;
+            font-size: 22px;
+            color: #e94e73;
+            font-weight: bold;
+            margin-bottom: 20px;
+        }
 
-.remove-btn {
-    background: #ffe1e1 !important;
-    color: #b52b2b !important;
-}
+        .form-group {
+            margin-bottom: 20px;
+        }
 
-.total {
-    text-align: right;
-    font-size: 22px;
-    font-weight: bold;
-    color: #d64d75;
-    margin-top: 15px;
-}
+        .form-group label {
+            display: block;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
 
-.order-btn {
-    width: 100%;
-    background: #d9577a;
-    color: white;
-    margin-top: 20px;
-    padding: 16px;
-    font-size: 17px;
-}
+        input[type="text"],
+        textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #f2b7c5;
+            border-radius: 9px;
+            font-size: 15px;
+            outline: none;
+            font-family: inherit;
+        }
 
-.order-btn:hover {
-    background: #bd4163;
-}
+        input:focus,
+        textarea:focus {
+            border-color: #ff6b8a;
+        }
 
-#receipt {
-    display: none;
-    background: #fff0f4;
-    padding: 20px;
-    border-radius: 15px;
-    line-height: 1.8;
-}
+        .options {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+        }
 
-footer {
-    background: #f5a8bb;
-    color: white;
-    text-align: center;
-    padding: 20px;
-    margin-top: 30px;
-}
+        .option {
+            background: #fff5f7;
+            padding: 12px;
+            border-radius: 10px;
+            border: 1px solid #f5d5dd;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            min-height: 48px;
+        }
 
-@media(max-width:600px) {
-    header h1 {
-        font-size: 25px;
-    }
+        .option:has(input:checked) {
+            background: #ffe0e8;
+            border-color: #ff6b8a;
+        }
 
-    .card {
-        padding: 16px;
-    }
-}
-</style>
+        .option input {
+            accent-color: #ff6b8a;
+            width: 18px;
+            height: 18px;
+        }
+
+        .option span {
+            font-size: 14px;
+        }
+
+        .quantity {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .quantity button {
+            width: 44px;
+            height: 44px;
+            border: none;
+            background: #ff6b8a;
+            color: white;
+            border-radius: 9px;
+            font-size: 22px;
+            cursor: pointer;
+        }
+
+        .quantity span {
+            font-size: 20px;
+            font-weight: bold;
+            min-width: 24px;
+            text-align: center;
+        }
+
+        .summary {
+            background: #fff0f4;
+            padding: 16px;
+            border-radius: 12px;
+            margin-top: 12px;
+        }
+
+        .summary h3 {
+            color: #e94e73;
+            margin-bottom: 10px;
+        }
+
+        .summary p {
+            margin-bottom: 8px;
+            font-size: 15px;
+        }
+
+        .total {
+            font-size: 23px;
+            font-weight: bold;
+            color: #e94e73;
+            border-top: 1px dashed #e9a4b5;
+            padding-top: 12px;
+            margin-top: 12px;
+        }
+
+        .btn {
+            width: 100%;
+            min-height: 48px;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 12px;
+            padding: 10px 14px;
+        }
+
+        .cart-btn {
+            background: #ff85a1;
+            color: white;
+        }
+
+        .cart-btn:hover {
+            background: #f46b8c;
+        }
+
+        .order-btn {
+            background: #ff557b;
+            color: white;
+        }
+
+        .order-btn:hover {
+            background: #e83f67;
+        }
+
+        .secondary-btn {
+            background: #ffe3ea;
+            color: #c9385b;
+        }
+
+        .secondary-btn:hover {
+            background: #ffd0dc;
+        }
+
+        .cart-item {
+            border: 1px solid #f7d6df;
+            background: #fff9fa;
+            border-radius: 12px;
+            padding: 12px;
+            margin-bottom: 10px;
+        }
+
+        .cart-item-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            font-weight: bold;
+            color: #49343b;
+        }
+
+        .cart-item-meta {
+            font-size: 13px;
+            color: #777;
+            margin-top: 4px;
+        }
+
+        .remove-btn {
+            background: #ffe0e6;
+            color: #d6284d;
+            border: none;
+            border-radius: 7px;
+            padding: 5px 10px;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .success {
+            display: none;
+            background: #e5f8e9;
+            color: #24783b;
+            padding: 18px;
+            border-radius: 12px;
+            margin-top: 16px;
+            line-height: 1.7;
+            overflow-wrap: anywhere;
+        }
+
+        /* Merchant Dashboard */
+        #merchantView {
+            display: none;
+        }
+
+        .merchant-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+
+        .merchant-alert {
+            background: #fff0f4;
+            border-left: 5px solid #ff557b;
+            padding: 14px 16px;
+            border-radius: 10px;
+            margin-bottom: 16px;
+            font-weight: bold;
+            color: #c9385b;
+            display: none;
+        }
+
+        .order-ticket {
+            border: 2px solid #ffc2d1;
+            background: #fffdfd;
+            border-radius: 14px;
+            padding: 16px;
+            margin-bottom: 14px;
+        }
+
+        .order-ticket.new-order {
+            border-color: #ff477e;
+            background: #fff3f6;
+        }
+
+        .ticket-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 8px;
+        }
+
+        .status-pill {
+            padding: 4px 10px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: bold;
+            background: #ffe0e8;
+            color: #d6284d;
+        }
+
+        .status-pill.done {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .ticket-actions {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-top: 12px;
+        }
+
+        .small-btn {
+            border: none;
+            border-radius: 8px;
+            padding: 8px 12px;
+            font-size: 13px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        footer {
+            text-align: center;
+            padding: 25px;
+            color: #a77b88;
+            font-size: 13px;
+        }
+
+        @media (max-width: 850px) {
+            .shop-layout {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 600px) {
+            header h1 {
+                font-size: 24px;
+            }
+
+            .container {
+                padding: 12px;
+            }
+
+            .options {
+                grid-template-columns: 1fr;
+            }
+
+            .card {
+                padding: 15px;
+            }
+        }
+    </style>
 </head>
 
 <body>
 
-<header>
-    <h1>🍓 Strawberry Yogurt</h1>
-    <p>ความอร่อยสดชื่นที่คุณเลือกได้เอง 💗</p>
-</header>
+    <header>
+        <h1>🍓 Strawberry Yogurt</h1>
+        <p>Fresh Yogurt • Fresh Strawberry • Happiness</p>
 
-<div class="container">
-
-    <!-- สินค้า -->
-    <div class="card product">
-        <h2>🍓 เมนูของเรา</h2>
-
-        <img
-        src="https://images.unsplash.com/photo-1488477181946-6428a0291777?w=600"
-        alt="Strawberry Yogurt">
-
-        <h3 style="margin-top:15px;">Strawberry Yogurt</h3>
-
-        <p>โยเกิร์ตเนื้อเนียนพร้อมสตรอว์เบอร์รีสด</p>
-
-        <div class="price">35 บาท / ถ้วย</div>
-    </div>
-
-    <!-- เลือกท็อปปิ้ง -->
-    <div class="card">
-        <h2>🍒 เลือกท็อปปิ้งเพิ่มเติม</h2>
-        <p>เลือกได้มากกว่า 1 อย่าง ราคาเพิ่มตามรายการ</p>
-
-        <label class="topping">
-            <input type="checkbox" class="topping-check"
-            value="5" data-name="คอร์นเฟลก">
-            คอร์นเฟลก +5 บาท
-        </label>
-
-        <label class="topping">
-            <input type="checkbox" class="topping-check"
-            value="5" data-name="โอรีโอ้">
-            โอรีโอ้ +5 บาท
-        </label>
-
-        <label class="topping">
-            <input type="checkbox" class="topping-check"
-            value="5" data-name="กราโนล่า">
-            กราโนล่า +5 บาท
-        </label>
-
-        <label class="topping">
-            <input type="checkbox" class="topping-check"
-            value="5" data-name="อัลมอนด์">
-            อัลมอนด์ +5 บาท
-        </label>
-
-        <label class="topping">
-            <input type="checkbox" class="topping-check"
-            value="10" data-name="สตรอว์เบอร์รีเพิ่ม">
-            สตรอว์เบอร์รีเพิ่ม +10 บาท
-        </label>
-
-        <button class="add-btn" onclick="addToCart()">
-            + เพิ่มลงตะกร้า
-        </button>
-    </div>
-
-    <!-- ตะกร้าสินค้า -->
-    <div class="card">
-        <h2>🛒 ตะกร้าสินค้า</h2>
-
-        <div id="cartList">
-            <p>ยังไม่มีสินค้าในตะกร้า</p>
+        <div class="mode-switch">
+            <button type="button" id="btnCustomerView" class="mode-btn active" onclick="switchView('customer')">
+                🛍️ หน้าสั่งซื้อลูกค้า
+            </button>
+            <button type="button" id="btnMerchantView" class="mode-btn" onclick="switchView('merchant')">
+                👩‍🍳 หน้าจอแม่ค้า <span id="incomingBadge" class="badge">0</span>
+            </button>
         </div>
+    </header>
 
-        <div class="total">
-            ยอดรวม: <span id="total">0</span> บาท
-        </div>
-    </div>
+    <div class="container">
 
-    <!-- ข้อมูลจัดส่ง -->
-    <div class="card">
-        <h2>📦 ข้อมูลการจัดส่ง</h2>
-
-        <label>ชื่อ - นามสกุล</label>
-        <input type="text" id="customerName"
-        placeholder="กรอกชื่อผู้สั่งซื้อ">
-
-        <label>เบอร์โทรศัพท์</label>
-        <input type="tel" id="phone"
-        placeholder="กรอกเบอร์โทรศัพท์">
-
-        <label>ที่อยู่จัดส่ง</label>
-        <textarea id="address" rows="4"
-        placeholder="บ้านเลขที่ หมู่บ้าน ถนน ตำบล อำเภอ จังหวัด รหัสไปรษณีย์"></textarea>
-
-        <label>วิธีชำระเงิน</label>
-        <select id="payment">
-            <option value="เงินสด">เงินสด</option>
-            <option value="โอนเงิน">โอนเงิน</option>
-        </select>
-
-        <button class="order-btn" onclick="placeOrder()">
-            ยืนยันการสั่งซื้อ 💗
-        </button>
-    </div>
-
-    <!-- ใบสรุปคำสั่งซื้อ -->
-    <div class="card" id="receipt">
-        <h2>🎉 สั่งซื้อสำเร็จ!</h2>
-        <div id="receiptContent"></div>
-    </div>
-
-</div>
-
-<footer>
-    <p>🍓 Strawberry Yogurt Shop 🍓</p>
-    <p>Fresh Yogurt Made With Love</p>
-</footer>
-
-<script>
-
-let cart = [];
-
-const productPrice = 35;
-
-// เพิ่มสินค้าลงตะกร้า
-function addToCart() {
-
-    const selected = document.querySelectorAll(
-        ".topping-check:checked"
-    );
-
-    let toppings = [];
-    let toppingPrice = 0;
-
-    selected.forEach(item => {
-        toppings.push(item.dataset.name);
-        toppingPrice += Number(item.value);
-    });
-
-    const itemPrice = productPrice + toppingPrice;
-
-    cart.push({
-        name: "Strawberry Yogurt",
-        toppings: toppings,
-        price: itemPrice,
-        quantity: 1
-    });
-
-    // ล้างตัวเลือกท็อปปิ้ง
-    selected.forEach(item => item.checked = false);
-
-    renderCart();
-
-    alert("เพิ่มสินค้าลงตะกร้าแล้ว 💗");
-}
-
-// แสดงสินค้าในตะกร้า
-function renderCart() {
-
-    const cartList = document.getElementById("cartList");
-
-    cartList.innerHTML = "";
-
-    if (cart.length === 0) {
-        cartList.innerHTML = "<p>ยังไม่มีสินค้าในตะกร้า</p>";
-    }
-
-    cart.forEach((item, index) => {
-
-        const toppingText = item.toppings.length > 0
-            ? item.toppings.join(", ")
-            : "ไม่เพิ่มท็อปปิ้ง";
-
-        cartList.innerHTML += `
-            <div class="cart-item">
-
-                <strong>${item.name}</strong>
-
-                <p>ท็อปปิ้ง: ${toppingText}</p>
-
-                <p>ราคา: ${item.price} บาท</p>
-
-                <p>
-                    จำนวน: ${item.quantity}
-                </p>
-
-                <button onclick="changeQuantity(${index}, -1)">
-                    -
-                </button>
-
-                <button onclick="changeQuantity(${index}, 1)">
-                    +
-                </button>
-
-                <button class="remove-btn"
-                onclick="removeItem(${index})">
-                    ลบสินค้า
-                </button>
-
+        <!-- ==================== มุมมองลูกค้า ==================== -->
+        <div id="customerView">
+            <div class="hero">
+                <div class="emoji">🍓🥣</div>
+                <h2>ความอร่อยที่คุณเลือกได้!</h2>
+                <p>สตรอว์เบอร์รี่โยเกิร์ตสดใหม่ เลือกท็อปปิ้งได้ตามใจคุณ</p>
             </div>
-        `;
-    });
 
-    updateTotal();
-}
+            <div class="shop-layout">
+                <!-- ฝั่งซ้าย: เลือกเมนู -->
+                <div class="card">
+                    <h2 class="section-title">🍓 เลือกเมนูของคุณ</h2>
 
-// เพิ่มหรือลดจำนวน
-function changeQuantity(index, amount) {
+                    <div class="product-image">🍓🥣</div>
+                    <div class="product-name">Strawberry Yogurt</div>
+                    <div class="product-description">
+                        โยเกิร์ตเนื้อเนียน หอมหวาน พร้อมสตรอว์เบอร์รี่แสนอร่อย
+                    </div>
+                    <div class="price">เริ่มต้น 35 บาท</div>
 
-    cart[index].quantity += amount;
+                    <!-- ชื่อลูกค้า -->
+                    <div class="form-group">
+                        <label for="customerName">ชื่อลูกค้า *</label>
+                        <input type="text" id="customerName" placeholder="กรอกชื่อของคุณ เช่น คุณมายด์">
+                    </div>
 
-    if (cart[index].quantity <= 0) {
-        cart.splice(index, 1);
-    }
+                    <!-- ขนาด -->
+                    <div class="form-group">
+                        <label>เลือกขนาด</label>
+                        <div class="options">
+                            <label class="option">
+                                <input type="radio" name="size" value="35" data-size-name="เล็ก" checked onchange="calculate()">
+                                <span>เล็ก 35 บาท</span>
+                            </label>
+                            <label class="option">
+                                <input type="radio" name="size" value="45" data-size-name="กลาง" onchange="calculate()">
+                                <span>กลาง 45 บาท</span>
+                            </label>
+                            <label class="option">
+                                <input type="radio" name="size" value="55" data-size-name="ใหญ่" onchange="calculate()">
+                                <span>ใหญ่ 55 บาท</span>
+                            </label>
+                        </div>
+                    </div>
 
-    renderCart();
-}
+                    <!-- ท็อปปิ้ง -->
+                    <div class="form-group">
+                        <label>🍬 เลือกท็อปปิ้งเพิ่มเติม</label>
+                        <div class="options">
+                            <label class="option">
+                                <input type="checkbox" class="topping" value="10" data-name="สตรอว์เบอร์รี่สด" onchange="calculate()">
+                                <span>🍓 สตรอว์เบอร์รี่สด +10 บาท</span>
+                            </label>
+                            <label class="option">
+                                <input type="checkbox" class="topping" value="10" data-name="บลูเบอร์รี่" onchange="calculate()">
+                                <span>🫐 บลูเบอร์รี่ +10 บาท</span>
+                            </label>
+                            <label class="option">
+                                <input type="checkbox" class="topping" value="5" data-name="คอนเฟลก" onchange="calculate()">
+                                <span>🥣 คอนเฟลก +5 บาท</span>
+                            </label>
+                            <label class="option">
+                                <input type="checkbox" class="topping" value="5" data-name="โอรีโอ้" onchange="calculate()">
+                                <span>🍪 โอรีโอ้ +5 บาท</span>
+                            </label>
+                            <label class="option">
+                                <input type="checkbox" class="topping" value="10" data-name="อัลมอนด์" onchange="calculate()">
+                                <span>🥜 อัลมอนด์ +10 บาท</span>
+                            </label>
+                            <label class="option">
+                                <input type="checkbox" class="topping" value="5" data-name="เยลลี่" onchange="calculate()">
+                                <span>🍬 เยลลี่ +5 บาท</span>
+                            </label>
+                            <label class="option">
+                                <input type="checkbox" class="topping" value="10" data-name="วิปครีม" onchange="calculate()">
+                                <span>🍦 วิปครีม +10 บาท</span>
+                            </label>
+                            <label class="option">
+                                <input type="checkbox" class="topping" value="5" data-name="ช็อกโกแลต" onchange="calculate()">
+                                <span>🍫 ช็อกโกแลต +5 บาท</span>
+                            </label>
+                        </div>
+                    </div>
 
-// ลบสินค้า
-function removeItem(index) {
+                    <!-- จำนวน -->
+                    <div class="form-group">
+                        <label>จำนวนสินค้า</label>
+                        <div class="quantity">
+                            <button onclick="changeQuantity(-1)" type="button">-</button>
+                            <span id="quantity">1</span>
+                            <button onclick="changeQuantity(1)" type="button">+</button>
+                        </div>
+                    </div>
 
-    cart.splice(index, 1);
+                    <!-- หมายเหตุ -->
+                    <div class="form-group">
+                        <label for="note">หมายเหตุเพิ่มเติม</label>
+                        <textarea id="note" rows="3" placeholder="เช่น หวานน้อย แยกท็อปปิ้ง ฝากไว้หน้าบ้าน..."></textarea>
+                    </div>
 
-    renderCart();
-}
+                    <!-- สรุปรายการแก้วนี้ (คิดเงินอัตโนมัติ) -->
+                    <div class="summary">
+                        <h3>🧮 สรุปราคาแก้วนี้ (อัตโนมัติ)</h3>
+                        <p><strong>ขนาด:</strong> <span id="summarySize">เล็ก (35 บาท)</span></p>
+                        <p><strong>ท็อปปิ้ง:</strong> <span id="summaryToppings">ไม่มี</span></p>
+                        <p><strong>ราคาต่อแก้ว:</strong> <span id="unitPrice">35</span> บาท</p>
+                        <p><strong>จำนวน:</strong> <span id="summaryQty">1</span> แก้ว</p>
+                        <div class="total">
+                            ยอดแก้วนี้: <span id="itemTotal">35</span> บาท
+                        </div>
+                    </div>
 
-// คำนวณยอดรวม
-function calculateTotal() {
+                    <button type="button" class="btn cart-btn" onclick="addToCart()">
+                        🛒 เพิ่มลงตะกร้า
+                    </button>
+                </div>
 
-    return cart.reduce((sum, item) => {
-        return sum + (item.price * item.quantity);
-    }, 0);
+                <!-- ฝั่งขวา: ตะกร้าสินค้า & กดสั่งซื้อ -->
+                <div class="card">
+                    <h2 class="section-title">🛒 ตะกร้าสินค้าของคุณ</h2>
 
-}
+                    <div id="cartList">
+                        <p style="color:#888; text-align:center; padding:18px 0;">
+                            ยังไม่มีสินค้าในตะกร้า สามารถกด "เพิ่มลงตะกร้า" หรือกดสั่งซื้อแก้วปัจจุบันได้เลย
+                        </p>
+                    </div>
 
-function updateTotal() {
+                    <div class="summary">
+                        <h3>💳 ยอดรวมทั้งหมดในตะกร้า</h3>
+                        <p><strong>จำนวนแก้วรวม:</strong> <span id="cartTotalQty">0</span> แก้ว</p>
+                        <div class="total">
+                            ยอดสุทธิ: <span id="cartGrandTotal">0</span> บาท
+                        </div>
+                    </div>
 
-    document.getElementById("total").innerText =
-        calculateTotal();
+                    <button type="button" class="btn order-btn" onclick="submitOrder()">
+                        🚀 ยืนยันคำสั่งซื้อ (ส่งให้แม่ค้า)
+                    </button>
 
-}
+                    <div id="orderSuccess" class="success"></div>
+                </div>
+            </div>
+        </div>
 
-// ยืนยันคำสั่งซื้อ
-function placeOrder() {
+        <!-- ==================== มุมมองแม่ค้า ==================== -->
+        <div id="merchantView">
+            <div class="card">
+                <div class="merchant-header">
+                    <div>
+                        <h2 class="section-title" style="margin-bottom:4px;">👩‍🍳 รายการคำสั่งซื้อที่เด้งเข้าหน้าแม่ค้า</h2>
+                        <p style="color:#777; font-size:14px;">
+                            ออเดอร์ใหม่จะเด้งขึ้นมาที่นี่อัตโนมัติ (รองรับหลายแท็บในเบราว์เซอร์เดียวกัน)
+                        </p>
+                    </div>
+                    <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                        <button type="button" class="small-btn secondary-btn" onclick="clearAllOrders()">
+                            ล้างประวัติออเดอร์
+                        </button>
+                    </div>
+                </div>
 
-    const name = document.getElementById("customerName").value.trim();
-    const phone = document.getElementById("phone").value.trim();
-    const address = document.getElementById("address").value.trim();
-    const payment = document.getElementById("payment").value;
+                <div id="merchantAlert" class="merchant-alert">
+                    🔔 มีคำสั่งซื้อใหม่เข้ามา! เลื่อนดูด้านล่างได้เลยครับ
+                </div>
 
-    if (cart.length === 0) {
-        alert("กรุณาเลือกสินค้าก่อนสั่งซื้อ");
-        return;
-    }
+                <div id="merchantOrdersList">
+                    <p style="color:#888; text-align:center; padding:24px 0;">
+                        ยังไม่มีคำสั่งซื้อเข้ามาในขณะนี้
+                    </p>
+                </div>
+            </div>
+        </div>
 
-    if (!name || !phone || !address) {
-        alert("กรุณากรอกข้อมูลการจัดส่งให้ครบถ้วน");
-        return;
-    }
+    </div>
 
-    if (!/^[0-9]{9,10}$/.test(phone)) {
-        alert("กรุณากรอกเบอร์โทรศัพท์ให้ถูกต้อง");
-        return;
-    }
+    <footer>
+        Strawberry Yogurt Shop • Fresh & Sweet Every Day 🍓
+    </footer>
 
-    const total = calculateTotal();
+    <script>
+        const STORAGE_KEY = 'strawberry_yogurt_orders_v1';
+        const channel = ('BroadcastChannel' in window)
+            ? new BroadcastChannel('strawberry_yogurt_channel')
+            : null;
 
-    let details = "";
+        let quantity = 1;
+        let cart = [];
+        let orders = loadOrders();
 
-    cart.forEach(item => {
+        function loadOrders() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                return raw ? JSON.parse(raw) : [];
+            } catch (e) {
+                return [];
+            }
+        }
 
-        details += `
-            <p>
-                ${item.name}<br>
-                ท็อปปิ้ง: ${
-                    item.toppings.length
-                    ? item.toppings.join(", ")
-                    : "ไม่เพิ่มท็อปปิ้ง"
-                }<br>
-                จำนวน: ${item.quantity} ถ้วย<br>
-                ราคา: ${item.price * item.quantity} บาท
-            </p>
-            <hr>
-        `;
+        function saveOrders() {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(orders));
+        }
 
-    });
+        function changeQuantity(delta) {
+            quantity = Math.max(1, quantity + delta);
+            document.getElementById('quantity').textContent = quantity;
+            calculate();
+        }
 
-    const receipt = document.getElementById("receipt");
+        function getCurrentConfiguration() {
+            const sizeInput = document.querySelector('input[name="size"]:checked');
+            const sizePrice = Number(sizeInput.value);
+            const sizeName = sizeInput.dataset.sizeName;
 
-    document.getElementById("receiptContent").innerHTML = `
+            const checkedToppings = Array.from(document.querySelectorAll('.topping:checked'));
+            const toppingNames = checkedToppings.map(el => el.dataset.name);
+            const toppingsPrice = checkedToppings.reduce((sum, el) => sum + Number(el.value), 0);
 
-        <p><strong>ชื่อผู้สั่งซื้อ:</strong> ${escapeHTML(name)}</p>
+            const unitPrice = sizePrice + toppingsPrice;
+            const totalPrice = unitPrice * quantity;
 
-        <p><strong>เบอร์โทรศัพท์:</strong> ${escapeHTML(phone)}</p>
+            return {
+                sizeName,
+                sizePrice,
+                toppingNames,
+                toppingsPrice,
+                unitPrice,
+                quantity,
+                totalPrice
+            };
+        }
 
-        <p><strong>ที่อยู่จัดส่ง:</strong> ${escapeHTML(address)}</p>
+        // รวมยอดคิดเงินอัตโนมัติสำหรับแก้วที่กำลังเลือก
+        function calculate() {
+            const cfg = getCurrentConfiguration();
 
-        <p><strong>วิธีชำระเงิน:</strong> ${escapeHTML(payment)}</p>
+            document.getElementById('summarySize').textContent = `${cfg.sizeName} (${cfg.sizePrice} บาท)`;
+            document.getElementById('summaryToppings').textContent =
+                cfg.toppingNames.length > 0 ? cfg.toppingNames.join(', ') : 'ไม่มี';
+            document.getElementById('unitPrice').textContent = cfg.unitPrice;
+            document.getElementById('summaryQty').textContent = cfg.quantity;
+            document.getElementById('itemTotal').textContent = cfg.totalPrice;
+        }
 
-        <hr>
+        // เพิ่มลงตะกร้า
+        function addToCart() {
+            const cfg = getCurrentConfiguration();
+            const note = document.getElementById('note').value.trim();
 
-        <h3>รายการสินค้า</h3>
+            cart.push({
+                id: Date.now() + Math.random(),
+                name: 'Strawberry Yogurt',
+                sizeName: cfg.sizeName,
+                sizePrice: cfg.sizePrice,
+                toppings: cfg.toppingNames,
+                toppingsPrice: cfg.toppingsPrice,
+                unitPrice: cfg.unitPrice,
+                quantity: cfg.quantity,
+                totalPrice: cfg.totalPrice,
+                note
+            });
 
-        ${details}
+            renderCart();
+            resetItemSelection();
 
-        <h3 style="color:#d64d75;">
-            ยอดชำระทั้งหมด: ${total} บาท
-        </h3>
+            const successBox = document.getElementById('orderSuccess');
+            successBox.style.display = 'block';
+            successBox.style.background = '#fff0f4';
+            successBox.style.color = '#b8294d';
+            successBox.innerHTML = '🛒 เพิ่มรายการลงตะกร้าเรียบร้อยแล้ว!';
+        }
 
-        <p>ขอบคุณที่อุดหนุนร้าน Strawberry Yogurt 🍓</p>
-    `;
+        function resetItemSelection() {
+            quantity = 1;
+            document.getElementById('quantity').textContent = '1';
+            document.querySelectorAll('.topping:checked').forEach(cb => cb.checked = false);
+            calculate();
+        }
 
-    receipt.style.display = "block";
+        function removeFromCart(id) {
+            cart = cart.filter(item => item.id !== id);
+            renderCart();
+        }
 
-    receipt.scroll
+        function renderCart() {
+            const cartList = document.getElementById('cartList');
+            const totalQtyEl = document.getElementById('cartTotalQty');
+            const grandTotalEl = document.getElementById('cartGrandTotal');
+
+            if (cart.length === 0) {
+                cartList.innerHTML = `
+                    <p style="color:#888; text-align:center; padding:18px 0;">
+                        ยังไม่มีสินค้าในตะกร้า สามารถกด "เพิ่มลงตะกร้า" หรือกดสั่งซื้อแก้วปัจจุบันได้เลย
+                    </p>
+                `;
+                totalQtyEl.textContent = '0';
+                grandTotalEl.textContent = '0';
+                return;
+            }
+
+            let totalQty = 0;
+            let grandTotal = 0;
+
+            cartList.innerHTML = cart.map((item, idx) => {
+                totalQty += item.quantity;
+                grandTotal += item.totalPrice;
+
+                const toppingText = item.toppings.length > 0
+                    ? `ท็อปปิ้ง: ${item.toppings.join(', ')}`
+                    : 'ไม่มีท็อปปิ้ง';
+
+                const noteText = item.note ? `<div class="cart-item-meta">หมายเหตุ: ${escapeHtml(item.note)}</div>` : '';
+
+                return `
+                    <div class="cart-item">
+                        <div class="cart-item-top">
+                            <span>#${idx + 1} ${item.name} (${item.sizeName}) x${item.quantity}</span>
+                            <div>
+                                <span style="color:#e94e73; margin-right:8px;">${item.totalPrice} บาท</span>
+                                <button type="button" class="remove-btn" onclick="removeFromCart(${item.id})">ลบ</button>
+                            </div>
+                        </div>
+                        <div class="cart-item-meta">${toppingText} (แก้วละ ${item.unitPrice} บาท)</div>
+                        ${noteText}
+                    </div>
+                `;
+            }).join('');
+
+            totalQtyEl.textContent = totalQty;
+            grandTotalEl.textContent = grandTotal;
+        }
+
+        // กดยืนยันคำสั่งซื้อ -> ส่งเด้งไปที่แม่ค้า
+        function submitOrder() {
+            const customerName = document.getElementById('customerName').value.trim();
+            if (!customerName) {
+                alert('กรุณากรอกชื่อลูกค้าก่อนสั่งซื้อครับ');
+                document.getElementById('customerName').focus();
+                return;
+            }
+
+            let orderItems = [...cart];
+
+            // หากยังไม่ได้กดเพิ่มลงตะกร้า แต่เลือกแก้วไว้อยู่ ให้รวมแก้วปัจจุบันเป็นออเดอร์ให้อัตโนมัติ
+            if (orderItems.length === 0) {
+                const cfg = getCurrentConfiguration();
+                const note = document.getElementById('note').value.trim();
+                orderItems = [{
+                    id: Date.now(),
+                    name: 'Strawberry Yogurt',
+                    sizeName: cfg.sizeName,
+                    sizePrice: cfg.sizePrice,
+                    toppings: cfg.toppingNames,
+                    toppingsPrice: cfg.toppingsPrice,
+                    unitPrice: cfg.unitPrice,
+                    quantity: cfg.quantity,
+                    totalPrice: cfg.totalPrice,
+                    note
+                }];
+            }
+
+            const totalQty = orderItems.reduce((sum, item) => sum + item.quantity, 0);
+            const grandTotal = orderItems.reduce((sum, item) => sum + item.totalPrice, 0);
+
+            const newOrder = {
+                orderId: 'ORD-' + String(Date.now()).slice(-6),
+                createdAt: new Date().toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit', second: '2-digit' }),
+                customerName,
+                items: orderItems,
+                totalQty,
+                grandTotal,
+                status: 'ออเดอร์ใหม่',
+                isNew: true
+            };
+
+            orders.unshift(newOrder);
+            saveOrders();
+
+            // แจ้งเตือนข้ามแท็บไปที่หน้าจอแม่ค้า
+            if (channel) {
+                channel.postMessage({ type: 'NEW_ORDER', order: newOrder });
+            }
+
+            renderMerchantOrders(true);
+            showCustomerConfirmation(newOrder);
+
+            // เคลียร์ตะกร้าและหมายเหตุหลังสั่งสำเร็จ
+            cart = [];
+            document.getElementById('note').value = '';
+            renderCart();
+            resetItemSelection();
+        }
+
+        function formatOrderText(order) {
+            const lines = [
+                `🍓 คำสั่งซื้อใหม่ #${order.orderId} (${order.createdAt})`,
+                `👤 ลูกค้า: ${order.customerName}`,
+                `------------------------`
+            ];
+
+            order.items.forEach((item, i) => {
+                const tops = item.toppings.length > 0 ? item.toppings.join(', ') : 'ไม่มีท็อปปิ้ง';
+                lines.push(`${i + 1}. ${item.name} ขนาด${item.sizeName} x${item.quantity} = ${item.totalPrice} บาท`);
+                lines.push(`   • ท็อปปิ้ง: ${tops}`);
+                if (item.note) lines.push(`   • หมายเหตุ: ${item.note}`);
+            });
+
+            lines.push(`------------------------`);
+            lines.push(`รวมทั้งหมด: ${order.totalQty} แก้ว | ยอดสุทธิ ${order.grandTotal} บาท`);
+            return lines.join('\n');
+        }
+
+        function showCustomerConfirmation(order) {
+            const successBox = document.getElementById('orderSuccess');
+            const encodedText = encodeURIComponent(formatOrderText(order));
+
+            successBox.style.display = 'block';
+            successBox.style.background = '#e5f8e9';
+            successBox.style.color = '#24783b';
+            successBox.innerHTML = `
+                <strong>✅ ส่งคำสั่งซื้อไปยังแม่ค้าเรียบร้อยแล้ว!</strong><br>
+                รหัสคำสั่งซื้อ: <strong>${order.orderId}</strong> | ยอดรวม: <strong>${order.grandTotal} บาท</strong><br>
+                <div style="margin-top:10px; display:flex; gap:8px; flex-wrap:wrap;">
+                    <button type="button" class="small-btn" style="background:#24783b; color:white;" onclick="switchView('merchant')">
+                        👩‍🍳 ดูออเดอร์ที่เด้งไปหน้าแม่ค้า
+                    </button>
+                    <button type="button" class="small-btn" style="background:#eef7f0; color:#24783b; border:1px solid #24783b;" onclick='copyText(${JSON.stringify(formatOrderText(order))})'>
+                        📋 คัดลอกข้อความส่งแชตแม่ค้า
+                    </button>
+                    <a href="https://line.me/R/msg/text/?${encodedText}" target="_blank" rel="noopener"
+                       style="display:inline-flex; align-items:center; background:#06c755; color:white; text-decoration:none; padding:8px 12px; border-radius:8px; font-size:13px; font-weight:bold;">
+                        💬 ส่งเข้า LINE
+                    </a>
+                </div>
+            `;
+        }
+
+        function renderMerchantOrders(triggerAlert = false) {
+            const container = document.getElementById('merchantOrdersList');
+            const badge = document.getElementById('incomingBadge');
+            const alertBox = document.getElementById('merchantAlert');
+
+            const pendingCount = orders.filter(o => o.status !== 'เสร็จแล้ว').length;
+            badge.textContent = pendingCount;
+
+            if (triggerAlert) {
+                alertBox.style.display = 'block';
+            }
+
+            if (orders.length === 0) {
+                container.innerHTML = `
+                    <p style="color:#888; text-align:center; padding:24px 0;">
+                        ยังไม่มีคำสั่งซื้อเข้ามาในขณะนี้
+                    </p>
+                `;
+                return;
+            }
+
+            container.innerHTML = orders.map((order, idx) => {
+                const isDone = order.status === 'เสร็จแล้ว';
+                const itemsHtml = order.items.map(item => {
+                    const tops = item.toppings.length > 0 ? item.toppings.join(', ') : 'ไม่มีท็อปปิ้ง';
+                    return `
+                        <div style="margin-bottom:6px; padding-left:8px; border-left:2px solid #ffb3c6;">
+                            <strong>${item.name}</strong> (ขนาด${item.sizeName}) x${item.quantity} — <strong>${item.totalPrice} บาท</strong><br>
+                            <span style="font-size:13px; color:#666;">ท็อปปิ้ง: ${tops}</span>
+                            ${item.note ? `<div style="font-size:13px; color:#c9385b;">หมายเหตุ: ${escapeHtml(item.note)}</div>` : ''}
+                        </div>
+                    `;
+                }).join('');
+
+                return `
+                    <div class="order-ticket ${!isDone && idx === 0 ? 'new-order' : ''}">
+                        <div class="ticket-top">
+                            <div>
+                                <strong>#${order.orderId}</strong> • เวลา ${order.createdAt} • ลูกค้า: <strong>${escapeHtml(order.customerName)}</strong>
+                            </div>
+                            <span class="status-pill ${isDone ? 'done' : ''}">${order.status}</span>
+                        </div>
+                        <div style="margin-top:8px;">${itemsHtml}</div>
+                        <div style="margin-top:8px; font-size:16px; font-weight:bold; color:#e94e73;">
+                            รวม ${order.totalQty} แก้ว | ยอดสุทธิ ${order.grandTotal} บาท
+                        </div>
+                        <div class="ticket-actions">
+                            ${!isDone ? `
+                                <button type="button" class="small-btn" style="background:#16a34a; color:white;" onclick="markOrderDone('${order.orderId}')">
+                                    ✅ ทำเสร็จแล้ว
+                                </button>
+                            ` : ''}
+                            <button type="button" class="small-btn secondary-btn" onclick='copyText(${JSON.stringify(formatOrderText(order))})'>
+                                📋 คัดลอกบิล
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function markOrderDone(orderId) {
+            orders = orders.map(o => o.orderId === orderId ? { ...o, status: 'เสร็จแล้ว' } : o);
+            saveOrders();
+            renderMerchantOrders(false);
+        }
+
+        function clearAllOrders() {
+            if (!confirm('ต้องการล้างประวัติคำสั่งซื้อทั้งหมดใช่หรือไม่ครับ?')) return;
+            orders = [];
+            saveOrders();
+            document.getElementById('merchantAlert').style.display = 'none';
+            renderMerchantOrders(false);
+        }
+
+        function switchView(view) {
+            const customerView = document.getElementById('customerView');
+            const merchantView = document.getElementById('merchantView');
+            const btnCustomer = document.getElementById('btnCustomerView');
+            const btnMerchant = document.getElementById('btnMerchantView');
+
+            if (view === 'merchant') {
+                customerView.style.display = 'none';
+                merchantView.style.display = 'block';
+                btnCustomer.classList.remove('active');
+                btnMerchant.classList.add('active');
+                renderMerchantOrders(false);
+            } else {
+                merchantView.style.display = 'none';
+                customerView.style.display = 'block';
+                btnMerchant.classList.remove('active');
+                btnCustomer.classList.add('active');
+                document.getElementById('merchantAlert').style.display = 'none';
+            }
+        }
+
+        function copyText(text) {
+            navigator.clipboard.writeText(text).then(() => {
+                alert('คัดลอกข้อความสรุปคำสั่งซื้อเรียบร้อยแล้วครับ');
+            }).catch(() => {
+                alert('ไม่สามารถคัดลอกอัตโนมัติได้ กรุณาเลือกข้อความด้วยตนเอง');
+            });
+        }
+
+        function escapeHtml(str) {
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
+        if (channel) {
+            channel.onmessage = (event) => {
+                if (event.data && event.data.type === 'NEW_ORDER') {
+                    orders = loadOrders();
+                    renderMerchantOrders(true);
+                }
+            };
+        }
+
+        // คำนวณยอดเริ่มต้นและแสดงผล
+        calculate();
+        renderCart();
+        renderMerchantOrders(false);
+    </script>
+
+</body>
+</html>
