@@ -53,7 +53,7 @@
       align-items: center;
       justify-content: space-between;
       gap: 12px;
-      margin-bottom: 16px;
+      margin-bottom: 12px;
     }
 
     .header h1 {
@@ -95,6 +95,78 @@
     button:disabled {
       opacity: 0.6;
       cursor: not-allowed;
+    }
+
+    /* [เพิ่มใหม่] สไตล์สำหรับแท็บเมนูหลัก / ค้นหา */
+    .tab-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .tab-btn {
+      background-color: #ffffff;
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .tab-btn:hover:not(:disabled) {
+      background-color: #f8fafc;
+    }
+
+    .tab-btn.is-active {
+      background-color: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+    }
+
+    .tab-panel {
+      display: none;
+    }
+
+    .tab-panel.is-active {
+      display: block;
+    }
+
+    .search-form {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      align-items: start;
+    }
+
+    .search-footer {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 12px;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .search-command-box {
+      margin-top: 10px;
+      padding: 10px 12px;
+      background-color: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.78rem;
+      color: var(--text);
+      white-space: pre-wrap;
+      word-break: break-word;
+      overflow-wrap: anywhere;
+    }
+
+    mark.hit {
+      background-color: #fef08a;
+      color: #1e293b;
+      padding: 0 2px;
+      border-radius: 3px;
+      font-weight: 600;
     }
 
     /* [เพิ่มใหม่] สไตล์สำหรับฟอร์มเพิ่มรายการยืม */
@@ -450,6 +522,7 @@
       }
 
       .borrow-form,
+      .search-form,
       .edit-form {
         grid-template-columns: 1fr;
       }
@@ -484,25 +557,76 @@
       </div>
     </div>
 
-    <!-- [เพิ่มใหม่] ฟอร์มกรอกของที่ยืมและผู้ยืม -->
-    <div class="form-card">
-      <form id="borrowForm" class="borrow-form" novalidate>
-        <div class="field-group">
-          <label for="itemInput">ของที่ยืม (item)</label>
-          <input id="itemInput" name="item" type="text" placeholder="เช่น โน้ตบุ๊ก, โปรเจกเตอร์" autocomplete="off" />
-          <span id="itemError" class="field-error" role="alert"></span>
+    <!-- [เพิ่มใหม่] แท็บเมนู: แท็บ 1 รายการทั้งหมด / แท็บ 2 ค้นหา -->
+    <div class="tab-bar" role="tablist">
+      <button id="tabListBtn" type="button" class="tab-btn is-active" role="tab" aria-selected="true">รายการทั้งหมด</button>
+      <button id="tabSearchBtn" type="button" class="tab-btn" role="tab" aria-selected="false">ค้นหา</button>
+    </div>
+
+    <!-- แท็บที่ 1: ฟอร์มเพิ่มรายการ -->
+    <div id="listTabPanel" class="tab-panel is-active" role="tabpanel">
+      <div class="form-card">
+        <form id="borrowForm" class="borrow-form" novalidate>
+          <div class="field-group">
+            <label for="itemInput">ของที่ยืม (item)</label>
+            <input id="itemInput" name="item" type="text" placeholder="เช่น โน้ตบุ๊ก, โปรเจกเตอร์" autocomplete="off" />
+            <span id="itemError" class="field-error" role="alert"></span>
+          </div>
+
+          <div class="field-group">
+            <label for="borrowerInput">ผู้ยืม (borrower)</label>
+            <input id="borrowerInput" name="borrower" type="text" placeholder="เช่น สมชาย ใจดี" autocomplete="off" />
+            <span id="borrowerError" class="field-error" role="alert"></span>
+          </div>
+
+          <div class="form-submit-wrap">
+            <button id="submitBtn" type="submit">บันทึก</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- [เพิ่มใหม่] แท็บที่ 2: ค้นหา (ผู้ยืม / ของที่ยืม / วันที่ยืมตั้งแต่-ถึง / สถานะ) -->
+    <div id="searchTabPanel" class="tab-panel" role="tabpanel">
+      <div class="form-card">
+        <form id="searchForm" class="search-form" novalidate>
+          <div class="field-group">
+            <label for="searchItemInput">ของที่ยืม (item)</label>
+            <input id="searchItemInput" type="text" placeholder="เว้นว่างเพื่อข้ามเงื่อนไขนี้" autocomplete="off" />
+          </div>
+
+          <div class="field-group">
+            <label for="searchBorrowerInput">ผู้ยืม (borrower)</label>
+            <input id="searchBorrowerInput" type="text" placeholder="เว้นว่างเพื่อข้ามเงื่อนไขนี้" autocomplete="off" />
+          </div>
+
+          <div class="field-group">
+            <label for="searchDateFromInput">วันที่ยืมตั้งแต่ (created_at)</label>
+            <input id="searchDateFromInput" type="date" />
+          </div>
+
+          <div class="field-group">
+            <label for="searchDateToInput">ถึงวันที่ (created_at)</label>
+            <input id="searchDateToInput" type="date" />
+          </div>
+
+          <div class="field-group">
+            <label for="searchStatusSelect">สถานะ (status)</label>
+            <select id="searchStatusSelect">
+              <option value="">ทั้งหมด (ข้ามเงื่อนไข)</option>
+              <option value="ยืมอยู่">ยืมอยู่</option>
+              <option value="คืนแล้ว">คืนแล้ว</option>
+            </select>
+          </div>
+        </form>
+
+        <div class="search-footer">
+          <span id="searchSummaryLabel">รอ 0.3 วินาทีหลังหยุดพิมพ์เพื่อค้นหา</span>
+          <button id="clearSearchBtn" type="button" class="btn-secondary btn-sm">ล้างตัวกรอง</button>
         </div>
 
-        <div class="field-group">
-          <label for="borrowerInput">ผู้ยืม (borrower)</label>
-          <input id="borrowerInput" name="borrower" type="text" placeholder="เช่น สมชาย ใจดี" autocomplete="off" />
-          <span id="borrowerError" class="field-error" role="alert"></span>
-        </div>
-
-        <div class="form-submit-wrap">
-          <button id="submitBtn" type="submit">บันทึก</button>
-        </div>
-      </form>
+        <div id="searchCommandBox" class="search-command-box" aria-live="polite">คำสั่งที่ส่งไป: -</div>
+      </div>
     </div>
 
     <!-- [เพิ่มใหม่] ฟอร์มแก้ไขรายการ (ซ่อนอยู่จนกว่าจะกดปุ่มแก้ไข) -->
@@ -577,6 +701,7 @@
     const TABLE_NAME = "borrow";
     const STATUS_COLUMN = "status";
     const NEXT_STATUS_VALUE = "คืนแล้ว";
+    const SEARCH_DEBOUNCE_MS = 300;
 
     const tbodyEl = document.getElementById("borrowTbody");
     const cardsListEl = document.getElementById("borrowCards");
@@ -584,6 +709,24 @@
     const errorDetailEl = document.getElementById("errorDetail");
     const countLabelEl = document.getElementById("countLabel");
     const refreshBtnEl = document.getElementById("refreshBtn");
+
+    // [เพิ่มใหม่] อ้างอิง element ของแท็บและฟอร์มค้นหา
+    const tabListBtnEl = document.getElementById("tabListBtn");
+    const tabSearchBtnEl = document.getElementById("tabSearchBtn");
+    const listTabPanelEl = document.getElementById("listTabPanel");
+    const searchTabPanelEl = document.getElementById("searchTabPanel");
+    const searchFormEl = document.getElementById("searchForm");
+    const searchItemInputEl = document.getElementById("searchItemInput");
+    const searchBorrowerInputEl = document.getElementById("searchBorrowerInput");
+    const searchDateFromInputEl = document.getElementById("searchDateFromInput");
+    const searchDateToInputEl = document.getElementById("searchDateToInput");
+    const searchStatusSelectEl = document.getElementById("searchStatusSelect");
+    const searchSummaryLabelEl = document.getElementById("searchSummaryLabel");
+    const searchCommandBoxEl = document.getElementById("searchCommandBox");
+    const clearSearchBtnEl = document.getElementById("clearSearchBtn");
+
+    let activeTab = "list";
+    let searchDebounceTimer = null;
 
     // [เพิ่มใหม่] อ้างอิง element ของฟอร์มเพิ่มรายการ
     const borrowFormEl = document.getElementById("borrowForm");
@@ -747,9 +890,46 @@
       return value === null || value === undefined || value === "" ? "-" : String(value);
     }
 
-    function createCell(text) {
+    // [เพิ่มใหม่] สร้าง DOM ที่มี <mark class="hit"> ไฮไลต์คำที่ตรงโดยไม่ใช้ innerHTML กับข้อมูลดิบ
+    function appendHighlightedText(container, text, query) {
+      const str = formatValue(text);
+      const needle = (query || "").trim();
+      if (!needle || str === "-") {
+        container.appendChild(document.createTextNode(str));
+        return;
+      }
+
+      const lowerStr = str.toLowerCase();
+      const lowerNeedle = needle.toLowerCase();
+      let startIndex = 0;
+      let matchIndex = lowerStr.indexOf(lowerNeedle, startIndex);
+
+      if (matchIndex === -1) {
+        container.appendChild(document.createTextNode(str));
+        return;
+      }
+
+      while (matchIndex !== -1) {
+        if (matchIndex > startIndex) {
+          container.appendChild(document.createTextNode(str.slice(startIndex, matchIndex)));
+        }
+        const mark = document.createElement("mark");
+        mark.className = "hit";
+        mark.textContent = str.slice(matchIndex, matchIndex + needle.length);
+        container.appendChild(mark);
+
+        startIndex = matchIndex + needle.length;
+        matchIndex = lowerStr.indexOf(lowerNeedle, startIndex);
+      }
+
+      if (startIndex < str.length) {
+        container.appendChild(document.createTextNode(str.slice(startIndex)));
+      }
+    }
+
+    function createCell(text, highlightQuery = "") {
       const td = document.createElement("td");
-      td.textContent = formatValue(text);
+      appendHighlightedText(td, text, highlightQuery);
       return td;
     }
 
@@ -813,7 +993,7 @@
     }
 
     // [เพิ่มใหม่] สร้างการ์ดสำหรับจอแคบกว่า 700px
-    function createCardField(label, value, isTitle = false) {
+    function createCardField(label, value, isTitle = false, highlightQuery = "") {
       const div = document.createElement("div");
       div.className = "item-card-row";
 
@@ -823,14 +1003,14 @@
 
       const valEl = document.createElement("span");
       valEl.className = isTitle ? "item-card-title" : "item-card-value";
-      valEl.textContent = formatValue(value);
+      appendHighlightedText(valEl, value, highlightQuery);
 
       div.appendChild(labelEl);
       div.appendChild(valEl);
       return div;
     }
 
-    function createItemCard(row) {
+    function createItemCard(row, highlights = {}) {
       const card = document.createElement("div");
       card.className = "item-card";
 
@@ -845,8 +1025,8 @@
       top.appendChild(createStatusBadge(row[STATUS_COLUMN]));
       card.appendChild(top);
 
-      card.appendChild(createCardField("ของที่ยืม (item)", row.item, true));
-      card.appendChild(createCardField("ผู้ยืม (borrower)", row.borrower));
+      card.appendChild(createCardField("ของที่ยืม (item)", row.item, true, highlights.item || ""));
+      card.appendChild(createCardField("ผู้ยืม (borrower)", row.borrower, false, highlights.borrower || ""));
       card.appendChild(createCardField("เวลาที่สร้าง (created_at)", formatDateTime(row.created_at)));
 
       const actionsWrap = document.createElement("div");
@@ -888,12 +1068,22 @@
       });
     }
 
-    function renderRows(rows) {
+    // [แก้ไข] รองรับการแสดงจำนวนที่พบ ข้อความเมื่อไม่พบ และการไฮไลต์คำที่ตรง
+    function renderRows(rows, options = {}) {
+      const { isSearch = false, highlights = {} } = options;
       const sortedRows = sortRowsByBorrower(rows);
 
       if (sortedRows.length === 0) {
-        setEmptyState("ไม่พบข้อมูลในตาราง borrow");
-        countLabelEl.textContent = "ทั้งหมด 0 รายการ";
+        const emptyMessage = isSearch
+          ? "ไม่พบข้อมูลที่ตรงกับเงื่อนไขการค้นหา"
+          : "ไม่พบข้อมูลในตาราง borrow";
+        setEmptyState(emptyMessage);
+        if (isSearch) {
+          countLabelEl.textContent = "พบ 0 รายการ";
+          searchSummaryLabelEl.textContent = "ไม่พบข้อมูลที่ตรงกับเงื่อนไขการค้นหา";
+        } else {
+          countLabelEl.textContent = "ทั้งหมด 0 รายการ";
+        }
         return;
       }
 
@@ -906,19 +1096,25 @@
       for (const row of sortedRows) {
         const tr = document.createElement("tr");
         tr.appendChild(createCell(row.id));
-        tr.appendChild(createCell(row.item));
-        tr.appendChild(createCell(row.borrower));
+        tr.appendChild(createCell(row.item, highlights.item || ""));
+        tr.appendChild(createCell(row.borrower, highlights.borrower || ""));
         tr.appendChild(createStatusCell(row[STATUS_COLUMN]));
         tr.appendChild(createCell(formatDateTime(row.created_at)));
         tr.appendChild(createActionsCell(row));
         tableFragment.appendChild(tr);
 
-        cardsFragment.appendChild(createItemCard(row));
+        cardsFragment.appendChild(createItemCard(row, highlights));
       }
 
       tbodyEl.appendChild(tableFragment);
       cardsListEl.appendChild(cardsFragment);
-      countLabelEl.textContent = `ทั้งหมด ${sortedRows.length} รายการ`;
+
+      if (isSearch) {
+        countLabelEl.textContent = `พบ ${sortedRows.length} รายการ`;
+        searchSummaryLabelEl.textContent = `พบทั้งหมด ${sortedRows.length} รายการ`;
+      } else {
+        countLabelEl.textContent = `ทั้งหมด ${sortedRows.length} รายการ`;
+      }
     }
 
     async function parseSupabaseResponse(response) {
@@ -940,12 +1136,71 @@
       return parsed;
     }
 
+    // [เพิ่มใหม่] สร้าง query สำหรับกรองด้วย ilike ที่ item, borrower, กรองช่วงวันที่ที่ created_at และตัวกรอง status
+    function buildSearchQuery() {
+      const params = ["select=id,item,borrower,status,created_at"];
+
+      const itemVal = searchItemInputEl.value.trim();
+      if (itemVal) {
+        params.push(`item=ilike.${encodeURIComponent(`*${itemVal}*`)}`);
+      }
+
+      const borrowerVal = searchBorrowerInputEl.value.trim();
+      if (borrowerVal) {
+        params.push(`borrower=ilike.${encodeURIComponent(`*${borrowerVal}*`)}`);
+      }
+
+      const dateFromVal = searchDateFromInputEl.value.trim();
+      if (dateFromVal) {
+        const startIso = encodeURIComponent(`${dateFromVal}T00:00:00+07:00`);
+        params.push(`created_at=gte.${startIso}`);
+      }
+
+      const dateToVal = searchDateToInputEl.value.trim();
+      if (dateToVal) {
+        const endIso = encodeURIComponent(`${dateToVal}T23:59:59.999+07:00`);
+        params.push(`created_at=lte.${endIso}`);
+      }
+
+      const statusVal = searchStatusSelectEl.value.trim();
+      if (statusVal) {
+        params.push(`${STATUS_COLUMN}=eq.${encodeURIComponent(statusVal)}`);
+      }
+
+      params.push("order=borrower.asc.nullslast,id.desc");
+      return `?${params.join("&")}`;
+    }
+
+    function updateSearchCommandDisplay(endpoint) {
+      try {
+        searchCommandBoxEl.textContent = `คำสั่งที่ส่งไป: GET ${decodeURIComponent(endpoint)}`;
+      } catch (_) {
+        searchCommandBoxEl.textContent = `คำสั่งที่ส่งไป: GET ${endpoint}`;
+      }
+    }
+
     async function loadBorrowList() {
       clearError();
       refreshBtnEl.disabled = true;
       countLabelEl.textContent = "กำลังโหลด...";
 
-      const endpoint = getRestEndpoint("?select=id,item,borrower,status,created_at&order=borrower.asc.nullslast,id.desc");
+      const isSearch = activeTab === "search";
+      const query = isSearch
+        ? buildSearchQuery()
+        : "?select=id,item,borrower,status,created_at&order=borrower.asc.nullslast,id.desc";
+      const endpoint = getRestEndpoint(query);
+
+      const highlights = isSearch
+        ? {
+            item: searchItemInputEl.value.trim(),
+            borrower: searchBorrowerInputEl.value.trim()
+          }
+        : {};
+
+      if (isSearch) {
+        updateSearchCommandDisplay(endpoint);
+        searchSummaryLabelEl.textContent = "กำลังค้นหาจากฐานข้อมูล...";
+      }
 
       try {
         const response = await fetch(endpoint, {
@@ -954,14 +1209,51 @@
         });
 
         const parsed = await parseSupabaseResponse(response);
-        renderRows(parsed);
+        renderRows(parsed, { isSearch, highlights });
       } catch (err) {
         setEmptyState("ไม่สามารถแสดงข้อมูลได้");
         countLabelEl.textContent = "โหลดล้มเหลว";
+        if (isSearch) {
+          searchSummaryLabelEl.textContent = "เกิดข้อผิดพลาดในการค้นหา";
+        }
         showError(err instanceof Error ? err.message : String(err));
       } finally {
         refreshBtnEl.disabled = false;
       }
+    }
+
+    // [เพิ่มใหม่] รอ 0.3 วินาทีหลังหยุดพิมพ์ก่อนค้นหา
+    function scheduleSearch() {
+      if (searchDebounceTimer !== null) {
+        clearTimeout(searchDebounceTimer);
+      }
+      searchSummaryLabelEl.textContent = "กำลังรอ 0.3 วินาทีหลังหยุดพิมพ์...";
+      searchDebounceTimer = setTimeout(() => {
+        searchDebounceTimer = null;
+        if (activeTab === "search") {
+          loadBorrowList();
+        }
+      }, SEARCH_DEBOUNCE_MS);
+    }
+
+    // [เพิ่มใหม่] สลับแท็บรายการทั้งหมด / ค้นหา
+    function switchTab(tabName) {
+      activeTab = tabName;
+      if (searchDebounceTimer !== null) {
+        clearTimeout(searchDebounceTimer);
+        searchDebounceTimer = null;
+      }
+
+      const isList = tabName === "list";
+      tabListBtnEl.classList.toggle("is-active", isList);
+      tabListBtnEl.setAttribute("aria-selected", String(isList));
+      tabSearchBtnEl.classList.toggle("is-active", !isList);
+      tabSearchBtnEl.setAttribute("aria-selected", String(!isList));
+
+      listTabPanelEl.classList.toggle("is-active", isList);
+      searchTabPanelEl.classList.toggle("is-active", !isList);
+
+      loadBorrowList();
     }
 
     // [เพิ่มใหม่] ส่งข้อมูลแถวใหม่ไปยังตาราง borrow และโหลดรายการใหม่เมื่อสำเร็จ
@@ -1105,6 +1397,33 @@
         btnEl.disabled = false;
       }
     }
+
+    tabListBtnEl.addEventListener("click", () => switchTab("list"));
+    tabSearchBtnEl.addEventListener("click", () => switchTab("search"));
+
+    searchFormEl.addEventListener("submit", (event) => {
+      event.preventDefault();
+      if (searchDebounceTimer !== null) {
+        clearTimeout(searchDebounceTimer);
+        searchDebounceTimer = null;
+      }
+      loadBorrowList();
+    });
+
+    searchItemInputEl.addEventListener("input", scheduleSearch);
+    searchBorrowerInputEl.addEventListener("input", scheduleSearch);
+    searchDateFromInputEl.addEventListener("change", scheduleSearch);
+    searchDateToInputEl.addEventListener("change", scheduleSearch);
+    searchStatusSelectEl.addEventListener("change", scheduleSearch);
+
+    clearSearchBtnEl.addEventListener("click", () => {
+      searchFormEl.reset();
+      if (searchDebounceTimer !== null) {
+        clearTimeout(searchDebounceTimer);
+        searchDebounceTimer = null;
+      }
+      loadBorrowList();
+    });
 
     itemInputEl.addEventListener("input", () => {
       if (itemInputEl.value.trim()) {
