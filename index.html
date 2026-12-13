@@ -1,50 +1,56 @@
-<!DOCTYPE html>
+ <!DOCTYPE html>
 <html lang="th">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Strawberry Yogurt 🍓</title>
+<title>Strawberry Yogurt Shop</title>
 
 <style>
 * {
     box-sizing: border-box;
+    margin: 0;
+    padding: 0;
 }
 
 body {
-    margin: 0;
     font-family: Arial, sans-serif;
     background: #fff5f7;
-    color: #49343a;
+    color: #633b45;
 }
 
 header {
-    background: #f48ca5;
+    background: #f5a8bb;
     color: white;
     text-align: center;
     padding: 30px 15px;
 }
 
 header h1 {
-    margin: 0;
     font-size: 32px;
+    margin-bottom: 8px;
 }
 
 header p {
-    margin-bottom: 0;
+    font-size: 15px;
 }
 
 .container {
-    max-width: 900px;
-    margin: auto;
-    padding: 20px;
+    max-width: 1000px;
+    margin: 25px auto;
+    padding: 15px;
 }
 
 .card {
     background: white;
     padding: 22px;
-    margin-bottom: 20px;
-    border-radius: 16px;
-    box-shadow: 0 3px 12px #e9cbd2;
+    border-radius: 18px;
+    margin-bottom: 22px;
+    box-shadow: 0 4px 12px rgba(180, 100, 120, 0.10);
+}
+
+h2 {
+    color: #d65c7b;
+    margin-bottom: 18px;
 }
 
 .product {
@@ -53,125 +59,130 @@ header p {
 
 .product img {
     width: 100%;
-    max-width: 300px;
+    max-width: 280px;
+    height: 230px;
+    object-fit: cover;
     border-radius: 15px;
 }
 
 .price {
-    color: #e64f78;
-    font-size: 25px;
+    color: #e05279;
+    font-size: 23px;
     font-weight: bold;
+    margin: 12px;
 }
 
-h2 {
-    color: #d94f75;
+label {
+    display: block;
+    margin: 12px 0 6px;
 }
 
-.toppings {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 12px;
+input, textarea, select {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #edc5cf;
+    border-radius: 10px;
+    font-size: 15px;
+    background: #fffafb;
+}
+
+input[type="checkbox"] {
+    width: auto;
+    margin-right: 8px;
 }
 
 .topping {
-    background: #fff3f6;
-    padding: 12px;
+    display: inline-block;
+    background: #fff0f3;
+    padding: 10px 14px;
     border-radius: 10px;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 8px;
-}
-
-input, button {
-    min-height: 44px;
-}
-
-input[type="number"] {
-    width: 100%;
-    padding: 10px;
-    border: 1px solid #f2bdcb;
-    border-radius: 8px;
-    font-size: 16px;
+    margin: 5px;
 }
 
 button {
     border: none;
-    border-radius: 10px;
     padding: 12px 18px;
-    background: #ed7796;
-    color: white;
-    font-size: 16px;
+    border-radius: 10px;
     cursor: pointer;
-}
-
-button:hover {
-    background: #d94f75;
+    font-size: 15px;
+    font-weight: bold;
 }
 
 .add-btn {
+    background: #e87996;
+    color: white;
     width: 100%;
     margin-top: 18px;
 }
 
-.order-item {
-    border-bottom: 1px solid #f2dce2;
-    padding: 12px 0;
+.add-btn:hover {
+    background: #d65c7b;
 }
 
-.total {
-    background: #fff0f4;
-    padding: 18px;
-    border-radius: 12px;
-    font-size: 20px;
-    font-weight: bold;
-    color: #d94f75;
-    text-align: right;
-    margin-top: 15px;
+.cart-item {
+    border-bottom: 1px solid #f1dce2;
+    padding: 14px 0;
+}
+
+.cart-item:last-child {
+    border-bottom: none;
+}
+
+.cart-item button {
+    background: #f7dce4;
+    color: #a63e5d;
+    margin: 5px 3px;
 }
 
 .remove-btn {
-    background: #999;
-    padding: 7px 12px;
-    font-size: 13px;
-    min-height: 36px;
-    margin-top: 8px;
+    background: #ffe1e1 !important;
+    color: #b52b2b !important;
 }
 
-.checkout-btn {
-    width: 100%;
-    margin-top: 15px;
-    background: #e64f78;
-    font-size: 18px;
+.total {
+    text-align: right;
+    font-size: 22px;
     font-weight: bold;
+    color: #d64d75;
+    margin-top: 15px;
 }
 
-.empty {
-    text-align: center;
-    color: #999;
-    padding: 20px;
+.order-btn {
+    width: 100%;
+    background: #d9577a;
+    color: white;
+    margin-top: 20px;
+    padding: 16px;
+    font-size: 17px;
+}
+
+.order-btn:hover {
+    background: #bd4163;
 }
 
 #receipt {
     display: none;
-    background: #e8f8ed;
-    border: 1px solid #a8dfb8;
-    padding: 18px;
-    border-radius: 12px;
-    margin-top: 15px;
+    background: #fff0f4;
+    padding: 20px;
+    border-radius: 15px;
+    line-height: 1.8;
 }
 
-@media(max-width: 600px) {
-    .container {
-        padding: 12px;
-    }
+footer {
+    background: #f5a8bb;
+    color: white;
+    text-align: center;
+    padding: 20px;
+    margin-top: 30px;
+}
 
-    .toppings {
-        grid-template-columns: 1fr;
-    }
-
+@media(max-width:600px) {
     header h1 {
-        font-size: 26px;
+        font-size: 25px;
+    }
+
+    .card {
+        padding: 16px;
     }
 }
 </style>
@@ -181,353 +192,313 @@ button:hover {
 
 <header>
     <h1>🍓 Strawberry Yogurt</h1>
-    <p>ความอร่อยสดชื่น เลือกท็อปปิ้งได้ตามใจคุณ</p>
+    <p>ความอร่อยสดชื่นที่คุณเลือกได้เอง 💗</p>
 </header>
 
 <div class="container">
 
-    <!-- PRODUCT -->
-
+    <!-- สินค้า -->
     <div class="card product">
+        <h2>🍓 เมนูของเรา</h2>
 
         <img
-            src="https://images.unsplash.com/photo-1488477181946-6428a0291777?w=600"
-            alt="Strawberry Yogurt"
-        >
+        src="https://images.unsplash.com/photo-1488477181946-6428a0291777?w=600"
+        alt="Strawberry Yogurt">
 
-        <h2>Strawberry Yogurt</h2>
+        <h3 style="margin-top:15px;">Strawberry Yogurt</h3>
 
-        <p>สตรอว์เบอร์รี่โยเกิร์ต หอมหวาน เปรี้ยวละมุน</p>
+        <p>โยเกิร์ตเนื้อเนียนพร้อมสตรอว์เบอร์รีสด</p>
 
-        <div class="price">35 บาท</div>
-
+        <div class="price">35 บาท / ถ้วย</div>
     </div>
 
-
-    <!-- TOPPINGS -->
-
+    <!-- เลือกท็อปปิ้ง -->
     <div class="card">
+        <h2>🍒 เลือกท็อปปิ้งเพิ่มเติม</h2>
+        <p>เลือกได้มากกว่า 1 อย่าง ราคาเพิ่มตามรายการ</p>
 
-        <h2>🍒 เลือกท็อปปิ้ง</h2>
+        <label class="topping">
+            <input type="checkbox" class="topping-check"
+            value="5" data-name="คอร์นเฟลก">
+            คอร์นเฟลก +5 บาท
+        </label>
 
-        <p>สามารถเลือกได้มากกว่า 1 อย่าง</p>
+        <label class="topping">
+            <input type="checkbox" class="topping-check"
+            value="5" data-name="โอรีโอ้">
+            โอรีโอ้ +5 บาท
+        </label>
 
-        <div class="toppings">
+        <label class="topping">
+            <input type="checkbox" class="topping-check"
+            value="5" data-name="กราโนล่า">
+            กราโนล่า +5 บาท
+        </label>
 
-            <label class="topping">
-                <span>ไข่มุก</span>
-                <span>5 บาท
-                    <input type="checkbox" class="topping-input"
-                    value="5" data-name="ไข่มุก">
-                </span>
-            </label>
+        <label class="topping">
+            <input type="checkbox" class="topping-check"
+            value="5" data-name="อัลมอนด์">
+            อัลมอนด์ +5 บาท
+        </label>
 
-            <label class="topping">
-                <span>คอร์นเฟลก</span>
-                <span>5 บาท
-                    <input type="checkbox" class="topping-input"
-                    value="5" data-name="คอร์นเฟลก">
-                </span>
-            </label>
-
-            <label class="topping">
-                <span>เยลลี่</span>
-                <span>5 บาท
-                    <input type="checkbox" class="topping-input"
-                    value="5" data-name="เยลลี่">
-                </span>
-            </label>
-
-            <label class="topping">
-                <span>บราวนี่</span>
-                <span>10 บาท
-                    <input type="checkbox" class="topping-input"
-                    value="10" data-name="บราวนี่">
-                </span>
-            </label>
-
-            <label class="topping">
-                <span>คุกกี้ครัมเบิล</span>
-                <span>10 บาท
-                    <input type="checkbox" class="topping-input"
-                    value="10" data-name="คุกกี้ครัมเบิล">
-                </span>
-            </label>
-
-            <label class="topping">
-                <span>สตรอว์เบอร์รี่สด</span>
-                <span>10 บาท
-                    <input type="checkbox" class="topping-input"
-                    value="10" data-name="สตรอว์เบอร์รี่สด">
-                </span>
-            </label>
-
-            <label class="topping">
-                <span>วิปครีม</span>
-                <span>10 บาท
-                    <input type="checkbox" class="topping-input"
-                    value="10" data-name="วิปครีม">
-                </span>
-            </label>
-
-        </div>
-
-        <h3>จำนวนสินค้า</h3>
-
-        <input
-            type="number"
-            id="quantity"
-            value="1"
-            min="1"
-            max="99"
-        >
-
-        <div class="total">
-            ราคาต่อชุด: <span id="unitPrice">35</span> บาท
-            <br>
-            รวม: <span id="productTotal">35</span> บาท
-        </div>
+        <label class="topping">
+            <input type="checkbox" class="topping-check"
+            value="10" data-name="สตรอว์เบอร์รีเพิ่ม">
+            สตรอว์เบอร์รีเพิ่ม +10 บาท
+        </label>
 
         <button class="add-btn" onclick="addToCart()">
-            🛒 เพิ่มลงตะกร้า
+            + เพิ่มลงตะกร้า
         </button>
-
     </div>
 
-
-    <!-- CART -->
-
+    <!-- ตะกร้าสินค้า -->
     <div class="card">
-
         <h2>🛒 ตะกร้าสินค้า</h2>
 
         <div id="cartList">
-            <div class="empty">
-                ยังไม่มีรายการสินค้า
-            </div>
+            <p>ยังไม่มีสินค้าในตะกร้า</p>
         </div>
 
         <div class="total">
-            ยอดรวมทั้งหมด
-            <br>
-            <span id="grandTotal">0</span> บาท
+            ยอดรวม: <span id="total">0</span> บาท
         </div>
+    </div>
 
-        <button
-            class="checkout-btn"
-            onclick="checkout()"
-            id="checkoutBtn"
-            disabled
-        >
-            ยืนยันการสั่งซื้อ
+    <!-- ข้อมูลจัดส่ง -->
+    <div class="card">
+        <h2>📦 ข้อมูลการจัดส่ง</h2>
+
+        <label>ชื่อ - นามสกุล</label>
+        <input type="text" id="customerName"
+        placeholder="กรอกชื่อผู้สั่งซื้อ">
+
+        <label>เบอร์โทรศัพท์</label>
+        <input type="tel" id="phone"
+        placeholder="กรอกเบอร์โทรศัพท์">
+
+        <label>ที่อยู่จัดส่ง</label>
+        <textarea id="address" rows="4"
+        placeholder="บ้านเลขที่ หมู่บ้าน ถนน ตำบล อำเภอ จังหวัด รหัสไปรษณีย์"></textarea>
+
+        <label>วิธีชำระเงิน</label>
+        <select id="payment">
+            <option value="เงินสด">เงินสด</option>
+            <option value="โอนเงิน">โอนเงิน</option>
+        </select>
+
+        <button class="order-btn" onclick="placeOrder()">
+            ยืนยันการสั่งซื้อ 💗
         </button>
+    </div>
 
-        <div id="receipt"></div>
-
+    <!-- ใบสรุปคำสั่งซื้อ -->
+    <div class="card" id="receipt">
+        <h2>🎉 สั่งซื้อสำเร็จ!</h2>
+        <div id="receiptContent"></div>
     </div>
 
 </div>
 
+<footer>
+    <p>🍓 Strawberry Yogurt Shop 🍓</p>
+    <p>Fresh Yogurt Made With Love</p>
+</footer>
 
 <script>
 
-const BASE_PRICE = 35;
-
 let cart = [];
 
-
-// คำนวณราคา
-
-function calculatePrice() {
-
-    const toppings = document.querySelectorAll(
-        ".topping-input:checked"
-    );
-
-    let toppingPrice = 0;
-
-    toppings.forEach(item => {
-        toppingPrice += Number(item.value);
-    });
-
-    const quantity = Math.max(
-        1,
-        Math.min(99, Number(
-            document.getElementById("quantity").value
-        ) || 1)
-    );
-
-    document.getElementById("unitPrice").textContent =
-        BASE_PRICE + toppingPrice;
-
-    document.getElementById("productTotal").textContent =
-        (BASE_PRICE + toppingPrice) * quantity;
-
-}
-
-
-// อัปเดตราคาเมื่อเลือกท็อปปิ้ง
-
-document.querySelectorAll(".topping-input").forEach(input => {
-    input.addEventListener("change", calculatePrice);
-});
-
-document.getElementById("quantity").addEventListener(
-    "input",
-    calculatePrice
-);
-
+const productPrice = 35;
 
 // เพิ่มสินค้าลงตะกร้า
-
 function addToCart() {
 
-    const toppings = [];
-
-    let toppingPrice = 0;
-
-    document.querySelectorAll(
-        ".topping-input:checked"
-    ).forEach(item => {
-
-        toppings.push(item.dataset.name);
-
-        toppingPrice += Number(item.value);
-
-    });
-
-    const quantity = Math.max(
-        1,
-        Math.min(99, Number(
-            document.getElementById("quantity").value
-        ) || 1)
+    const selected = document.querySelectorAll(
+        ".topping-check:checked"
     );
 
-    const unitPrice = BASE_PRICE + toppingPrice;
+    let toppings = [];
+    let toppingPrice = 0;
+
+    selected.forEach(item => {
+        toppings.push(item.dataset.name);
+        toppingPrice += Number(item.value);
+    });
+
+    const itemPrice = productPrice + toppingPrice;
 
     cart.push({
-
         name: "Strawberry Yogurt",
-
         toppings: toppings,
-
-        quantity: quantity,
-
-        unitPrice: unitPrice,
-
-        total: unitPrice * quantity
-
+        price: itemPrice,
+        quantity: 1
     });
+
+    // ล้างตัวเลือกท็อปปิ้ง
+    selected.forEach(item => item.checked = false);
 
     renderCart();
 
-    // ล้างตัวเลือกหลังเพิ่มสินค้า
-
-    document.querySelectorAll(
-        ".topping-input"
-    ).forEach(item => item.checked = false);
-
-    document.getElementById("quantity").value = 1;
-
-    calculatePrice();
-
-    document.getElementById("receipt").style.display = "none";
-
+    alert("เพิ่มสินค้าลงตะกร้าแล้ว 💗");
 }
 
-
-// แสดงรายการในตะกร้า
-
+// แสดงสินค้าในตะกร้า
 function renderCart() {
 
     const cartList = document.getElementById("cartList");
 
-    const grandTotal = document.getElementById("grandTotal");
-
-    const checkoutBtn = document.getElementById("checkoutBtn");
-
     cartList.innerHTML = "";
 
-    let total = 0;
-
     if (cart.length === 0) {
-
-        cartList.innerHTML = `
-            <div class="empty">
-                ยังไม่มีรายการสินค้า
-            </div>
-        `;
-
+        cartList.innerHTML = "<p>ยังไม่มีสินค้าในตะกร้า</p>";
     }
 
     cart.forEach((item, index) => {
 
-        total += item.total;
-
-        const div = document.createElement("div");
-
-        div.className = "order-item";
-
-        const toppingText = item.toppings.length
+        const toppingText = item.toppings.length > 0
             ? item.toppings.join(", ")
-            : "ไม่เลือกท็อปปิ้ง";
+            : "ไม่เพิ่มท็อปปิ้ง";
 
-        const title = document.createElement("strong");
-        title.textContent = `${index + 1}. ${item.name}`;
+        cartList.innerHTML += `
+            <div class="cart-item">
 
-        const details = document.createElement("p");
-        details.textContent =
-            `ท็อปปิ้ง: ${toppingText}`;
+                <strong>${item.name}</strong>
 
-        const quantity = document.createElement("p");
-        quantity.textContent =
-            `จำนวน ${item.quantity} ชุด`;
+                <p>ท็อปปิ้ง: ${toppingText}</p>
 
-        const price = document.createElement("p");
-        price.textContent =
-            `ราคาต่อชุด ${item.unitPrice} บาท | รวม ${item.total} บาท`;
+                <p>ราคา: ${item.price} บาท</p>
 
-        const remove = document.createElement("button");
-        remove.className = "remove-btn";
-        remove.textContent = "ลบรายการ";
-        remove.onclick = () => removeItem(index);
+                <p>
+                    จำนวน: ${item.quantity}
+                </p>
 
-        div.append(title, details, quantity, price, remove);
+                <button onclick="changeQuantity(${index}, -1)">
+                    -
+                </button>
 
-        cartList.appendChild(div);
+                <button onclick="changeQuantity(${index}, 1)">
+                    +
+                </button>
 
+                <button class="remove-btn"
+                onclick="removeItem(${index})">
+                    ลบสินค้า
+                </button>
+
+            </div>
+        `;
     });
 
-    grandTotal.textContent = total.toLocaleString("th-TH");
-
-    checkoutBtn.disabled = cart.length === 0;
-
+    updateTotal();
 }
 
+// เพิ่มหรือลดจำนวน
+function changeQuantity(index, amount) {
+
+    cart[index].quantity += amount;
+
+    if (cart[index].quantity <= 0) {
+        cart.splice(index, 1);
+    }
+
+    renderCart();
+}
 
 // ลบสินค้า
-
 function removeItem(index) {
 
     cart.splice(index, 1);
 
     renderCart();
+}
+
+// คำนวณยอดรวม
+function calculateTotal() {
+
+    return cart.reduce((sum, item) => {
+        return sum + (item.price * item.quantity);
+    }, 0);
 
 }
 
+function updateTotal() {
+
+    document.getElementById("total").innerText =
+        calculateTotal();
+
+}
 
 // ยืนยันคำสั่งซื้อ
+function placeOrder() {
 
-function checkout() {
+    const name = document.getElementById("customerName").value.trim();
+    const phone = document.getElementById("phone").value.trim();
+    const address = document.getElementById("address").value.trim();
+    const payment = document.getElementById("payment").value;
 
     if (cart.length === 0) {
-
         alert("กรุณาเลือกสินค้าก่อนสั่งซื้อ");
-
         return;
-
     }
 
-    let total = 0;
+    if (!name || !phone || !address) {
+        alert("กรุณากรอกข้อมูลการจัดส่งให้ครบถ้วน");
+        return;
+    }
 
-    let summary
+    if (!/^[0-9]{9,10}$/.test(phone)) {
+        alert("กรุณากรอกเบอร์โทรศัพท์ให้ถูกต้อง");
+        return;
+    }
+
+    const total = calculateTotal();
+
+    let details = "";
+
+    cart.forEach(item => {
+
+        details += `
+            <p>
+                ${item.name}<br>
+                ท็อปปิ้ง: ${
+                    item.toppings.length
+                    ? item.toppings.join(", ")
+                    : "ไม่เพิ่มท็อปปิ้ง"
+                }<br>
+                จำนวน: ${item.quantity} ถ้วย<br>
+                ราคา: ${item.price * item.quantity} บาท
+            </p>
+            <hr>
+        `;
+
+    });
+
+    const receipt = document.getElementById("receipt");
+
+    document.getElementById("receiptContent").innerHTML = `
+
+        <p><strong>ชื่อผู้สั่งซื้อ:</strong> ${escapeHTML(name)}</p>
+
+        <p><strong>เบอร์โทรศัพท์:</strong> ${escapeHTML(phone)}</p>
+
+        <p><strong>ที่อยู่จัดส่ง:</strong> ${escapeHTML(address)}</p>
+
+        <p><strong>วิธีชำระเงิน:</strong> ${escapeHTML(payment)}</p>
+
+        <hr>
+
+        <h3>รายการสินค้า</h3>
+
+        ${details}
+
+        <h3 style="color:#d64d75;">
+            ยอดชำระทั้งหมด: ${total} บาท
+        </h3>
+
+        <p>ขอบคุณที่อุดหนุนร้าน Strawberry Yogurt 🍓</p>
+    `;
+
+    receipt.style.display = "block";
+
+    receipt.scroll
