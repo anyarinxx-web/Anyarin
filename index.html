@@ -443,10 +443,26 @@
       return td;
     }
 
+    function sortRowsByBorrower(rows) {
+      if (!Array.isArray(rows)) return [];
+      return [...rows].sort((a, b) => {
+        const nameA = (a && a.borrower != null ? String(a.borrower) : "").trim();
+        const nameB = (b && b.borrower != null ? String(b.borrower) : "").trim();
+        if (!nameA && !nameB) return (b.id ?? 0) - (a.id ?? 0);
+        if (!nameA) return 1;
+        if (!nameB) return -1;
+        const cmp = nameA.localeCompare(nameB, "th", { sensitivity: "base" });
+        if (cmp !== 0) return cmp;
+        return (b.id ?? 0) - (a.id ?? 0);
+      });
+    }
+
     function renderRows(rows) {
       tbodyEl.innerHTML = "";
 
-      if (!Array.isArray(rows) || rows.length === 0) {
+      const sortedRows = sortRowsByBorrower(rows);
+
+      if (sortedRows.length === 0) {
         const tr = document.createElement("tr");
         const td = document.createElement("td");
         td.colSpan = 5;
@@ -459,7 +475,7 @@
       }
 
       const fragment = document.createDocumentFragment();
-      for (const row of rows) {
+      for (const row of sortedRows) {
         const tr = document.createElement("tr");
         tr.appendChild(createCell(row.id));
         tr.appendChild(createCell(row.item));
@@ -470,7 +486,7 @@
       }
 
       tbodyEl.appendChild(fragment);
-      countLabelEl.textContent = `ทั้งหมด ${rows.length} รายการ`;
+      countLabelEl.textContent = `ทั้งหมด ${sortedRows.length} รายการ`;
     }
 
     async function loadBorrowList() {
@@ -481,7 +497,7 @@
       const baseUrl = SUPABASE_REST_URL.endsWith("/")
         ? SUPABASE_REST_URL
         : `${SUPABASE_REST_URL}/`;
-      const endpoint = `${baseUrl}${TABLE_NAME}?select=id,item,borrower,status,created_at&order=created_at.desc.nullslast,id.desc`;
+      const endpoint = `${baseUrl}${TABLE_NAME}?select=id,item,borrower,status,created_at&order=borrower.asc.nullslast,id.desc`;
 
       try {
         const response = await fetch(endpoint, {
@@ -548,7 +564,8 @@
           body: JSON.stringify({
             item: validData.item,
             borrower: validData.borrower,
-            status: "ยืมอยู่"
+            status: "ยืมอยู่",
+            created_at: new Date().toISOString()
           })
         });
 
